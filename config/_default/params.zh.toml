@@ -120,6 +120,10 @@ what = "导出的工作池和多份演示文稿用的 <code>-P</code> 池，现�
 name = "共享字体实例"
 what = "go-webengine/engine v0.48.0 让各页共享可变字体的静态实例，而不是为每一页重建（<a href=\"https://github.com/go-webengine/engine/issues/443\">engine#443</a>），由此修复了 <a href=\"https://github.com/go-slides/slides/issues/117\">#117</a> 中跟踪的 v0.18.0 到 v0.26.0 的回归。100 张幻灯片的 PDF 单核用时 544 ms（之前 3166 ms），16 核 256 ms，内存峰值从 2182 MiB 降到 169 MiB；100 张幻灯片的 PPTX 单核 692 ms（之前 3299 ms），16 核 276 ms。PDF 大小从 1005.5 KiB 降到 792.4 KiB，因为字体只嵌入 3 次而不是 102 次，页面在像素级完全相同。<b>go-slides 现在在所有测量过的演示文稿、模式和核数下都比 marp-cli 快。</b>"
 
+[tr.out.embed-assets]
+  name = "单文件 HTML，JPEG 的 PDF 页面"
+  what = "<code>--embed-assets</code> 让 HTML 页面成为单个文件：本地图片和 CSS 的 <code>url()</code> 变成 <code>data:</code> URL（6 张幻灯片为 2.76 MB）。<code>--pdf-raster-format jpeg</code> 让光栅 PDF 的页面小 4 倍（4.0 MB → 1.0 MB）；<code>--set git.tag=…</code> 覆盖 <code>git</code> 函数。<a href=\"https://go-slides.github.io/docs/latest/cli/\">命令行 →</a>"
+
 [tr.repo.slides]
 blurb = "`slides` 命令及其库：用 Go 解析并渲染 Marp 的 Markdown，并在其上加入 Go 模板和幻灯片 kind。已发布 v0.26.1：`go install github.com/go-slides/slides/cmd/slides@latest`。"
 

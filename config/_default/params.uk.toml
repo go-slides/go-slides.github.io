@@ -120,6 +120,10 @@
   name = "Спільні екземпляри шрифту"
   what = "go-webengine/engine v0.48.0 ділить статичні екземпляри змінного шрифту між сторінками, а не будує їх заново для кожної (<a href=\"https://github.com/go-webengine/engine/issues/443\">engine#443</a>); це виправляє регресію від v0.18.0 до v0.26.0, яку відстежували в <a href=\"https://github.com/go-slides/slides/issues/117\">#117</a>. PDF зі 100 слайдів займає 544 мс на одному ядрі (раніше 3166 мс) і 256 мс на 16, а пік пам'яті становить 169 МіБ замість 2182 МіБ; PPTX зі 100 слайдів займає 692 мс на одному ядрі (раніше 3299 мс) і 276 мс на 16. PDF важить 792,4 КіБ замість 1005,5 КіБ, бо шрифт вбудовується 3 рази замість 102; сторінки збігаються піксель у піксель. <b>go-slides тепер швидший за marp-cli для кожної виміряної презентації, режиму та кількості ядер.</b>"
 
+[tr.out.embed-assets]
+  name = "HTML одним файлом, сторінки PDF у JPEG"
+  what = "<code>--embed-assets</code> робить сторінку HTML одним файлом: локальні зображення та <code>url()</code> у CSS стають URL <code>data:</code> (2,76 МБ для презентації з 6 слайдів). <code>--pdf-raster-format jpeg</code> зменшує сторінки растрового PDF вчетверо (4,0 МБ → 1,0 МБ); <code>--set git.tag=…</code> підміняє функцію <code>git</code>. <a href=\"https://go-slides.github.io/docs/latest/cli/\">Командний рядок →</a>"
+
 [tr.repo.slides]
   blurb = "Команда `slides` та її бібліотека: Markdown Marp, розібраний і відрендерений на Go, з шаблонами Go та kinds слайдів понад тим. Випущено як v0.26.1: `go install github.com/go-slides/slides/cmd/slides@latest`."
 
