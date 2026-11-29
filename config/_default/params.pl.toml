@@ -120,6 +120,10 @@
   name = "Współdzielone instancje czcionki"
   what = "go-webengine/engine v0.48.0 współdzieli statyczne instancje czcionki zmiennej między stronami, zamiast odbudowywać je dla każdej (<a href=\"https://github.com/go-webengine/engine/issues/443\">engine#443</a>), co naprawia regresję od v0.18.0 do v0.26.0 śledzoną w <a href=\"https://github.com/go-slides/slides/issues/117\">#117</a>. PDF ze 100 slajdami zajmuje 544 ms na jednym rdzeniu (wcześniej 3166 ms) i 256 ms na 16, a szczyt pamięci to 169 MiB zamiast 2182 MiB; PPTX ze 100 slajdami zajmuje 692 ms na jednym rdzeniu (wcześniej 3299 ms) i 276 ms na 16. PDF ma 792,4 KiB zamiast 1005,5 KiB, bo czcionka jest osadzona 3 razy zamiast 102; strony są identyczne co do piksela. <b>go-slides jest teraz szybszy niż marp-cli dla każdej zmierzonej prezentacji, trybu i liczby rdzeni.</b>"
 
+[tr.out.embed-assets]
+  name = "HTML w jednym pliku, strony PDF jako JPEG"
+  what = "<code>--embed-assets</code> robi ze strony HTML jeden plik: lokalne obrazy i <code>url()</code> w CSS stają się adresami <code>data:</code> (2,76 MB dla prezentacji z 6 slajdami). <code>--pdf-raster-format jpeg</code> zmniejsza strony rastrowego PDF 4 razy (4,0 MB → 1,0 MB); <code>--set git.tag=…</code> zastępuje funkcję <code>git</code>. <a href=\"https://go-slides.github.io/docs/latest/cli/\">Wiersz poleceń →</a>"
+
 [tr.repo.slides]
   blurb = "Polecenie `slides` i jego biblioteka: Markdown Marp parsowany i renderowany w Go, z szablonami Go i kinds slajdów w dodatku. Wydana jako v0.26.1: `go install github.com/go-slides/slides/cmd/slides@latest`."
 

@@ -50,6 +50,10 @@
   name = "Gemeinsame Schrift-Instanzen"
   what = "go-webengine/engine v0.48.0 teilt die statischen Instanzen einer variablen Schrift zwischen den Seiten, statt sie für jede Seite neu aufzubauen (<a href=\"https://github.com/go-webengine/engine/issues/443\">engine#443</a>); das behebt die Regression von v0.18.0 bis v0.26.0, die in <a href=\"https://github.com/go-slides/slides/issues/117\">#117</a> verfolgt wurde. Das PDF mit 100 Folien braucht auf einem Kern 544 ms (vorher 3166 ms) und auf 16 Kernen 256 ms und erreicht 169 MiB Spitze statt 2182 MiB; das PPTX mit 100 Folien braucht 692 ms auf einem Kern (vorher 3299 ms) und 276 ms auf 16. Das PDF ist 792,4 KiB statt 1005,5 KiB groß, weil die Schrift 3-mal statt 102-mal eingebettet wird; die Seiten sind pixelgleich. <b>go-slides ist jetzt bei jedem gemessenen Deck, Modus und jeder Kernzahl schneller als marp-cli.</b>"
 
+[tr.out.embed-assets]
+  name = "HTML in einer Datei, PDF-Seiten als JPEG"
+  what = "<code>--embed-assets</code> macht die HTML-Seite zu einer einzigen Datei: lokale Bilder und CSS-<code>url()</code> werden zu <code>data:</code>-URLs (2,76 MB für eine Präsentation mit 6 Folien). <code>--pdf-raster-format jpeg</code> macht die Seiten des Raster-PDF 4-mal kleiner (4,0 MB → 1,0 MB); <code>--set git.tag=…</code> überschreibt die Funktion <code>git</code>. <a href=\"https://go-slides.github.io/docs/latest/cli/\">Befehlszeile →</a>"
+
 [tr.repo.slides]
   blurb = "Der Befehl `slides` und seine Bibliothek: Marps Markdown, geparst und gerendert in Go, mit Go-Templates und Kinds obendrauf. Veröffentlicht als v0.26.1: `go install github.com/go-slides/slides/cmd/slides@latest`."
 [tr.repo.docs]
