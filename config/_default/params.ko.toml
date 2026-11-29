@@ -56,6 +56,10 @@
   name = "여러 덱"
   what = "<code>slides -I decks/ -o site/</code>는 폴더 아래의 모든 덱을 변환하고 디렉터리 구조를 그대로 옮깁니다. 여러 파일, 폴더, 패턴을 한 번에, <code>-P</code>개씩 동시에 처리합니다."
 
+[tr.out.git-function]
+  name = "덱의 버전"
+  what = "<code>footer: '{{ git \"describe\" }}'</code>는 덱을 빌드한 태그와 커밋, 그리고 <code>-dirty</code>를 출력합니다. git 바이너리는 절대 실행되지 않으며, 저장소는 Go로 7개의 한계 안에서 읽습니다. <a href=\"https://go-slides.github.io/docs/latest/templates/\">템플릿 →</a>"
+
 [tr.out.transitions]
   name = "전환 효과"
   what = "marp-cli의 <code>&lt;!-- transition: fade 1s --&gt;</code>와 33가지 내장 전환을 브라우저의 View Transition API로 재생합니다. 화면 위 컨트롤러와 <code>--template bare</code>도 지원합니다. PDF, PPTX, ODP 내보내기도 이를 담아 다음 슬라이드에 기록하고, 프래그먼트 목록은 PPTX와 ODP에서 클릭으로 진행되는 단계별 빌드가 됩니다(<code>--pdf-fragments</code>는 단계마다 PDF 페이지 하나를 씁니다). v0.18.0부터 제공되며, LibreOffice에서만 확인했고 PowerPoint에서는 검증하지 않았습니다."

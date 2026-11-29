@@ -56,6 +56,10 @@
   name = "Много презентаций"
   what = "<code>slides -I decks/ -o site/</code> конвертирует каждую презентацию в папке и воспроизводит структуру каталогов; сразу несколько файлов, папка или шаблон, <code>-P</code> — параллельно."
 
+[tr.out.git-function]
+  name = "Версия презентации"
+  what = "<code>footer: '{{ git \"describe\" }}'</code> выводит тег и коммит, из которых собрана презентация, плюс <code>-dirty</code>. Бинарный файл git никогда не запускается: репозиторий читается на Go, в 7 границах. <a href=\"https://go-slides.github.io/docs/latest/templates/\">Шаблоны →</a>"
+
 [tr.out.transitions]
   name = "Переходы"
   what = "<code>&lt;!-- transition: fade 1s --&gt;</code> из marp-cli с его 33 встроенными переходами, которые проигрываются через API View Transition браузера; экранный пульт; <code>--template bare</code>. Экспорты в PDF, PPTX и ODP тоже несут их, на следующем слайде, а списки с фрагментами становятся в PPTX и ODP построениями по щелчку (<code>--pdf-fragments</code> записывает одну страницу PDF на шаг). Начиная с v0.18.0; проверено только в LibreOffice, не в PowerPoint."

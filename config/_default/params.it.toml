@@ -56,6 +56,10 @@
   name = "Più presentazioni"
   what = "<code>slides -I decks/ -o site/</code> converte ogni presentazione di una cartella e ne riproduce l'albero; più file, una cartella o un pattern in una volta, <code>-P</code> per quante alla volta."
 
+[tr.out.git-function]
+  name = "La versione della presentazione"
+  what = "<code>footer: '{{ git \"describe\" }}'</code> stampa il tag e il commit da cui la presentazione è stata costruita, più <code>-dirty</code>. Il binario git non viene mai eseguito: il repository è letto in Go, entro 7 limiti. <a href=\"https://go-slides.github.io/docs/latest/templates/\">Template →</a>"
+
 [tr.out.transitions]
   name = "Transizioni"
   what = "Il <code>&lt;!-- transition: fade 1s --&gt;</code> di marp-cli, con le sue 33 transizioni integrate, eseguite con la View Transition API del browser; un controller a schermo; <code>--template bare</code>. Anche le esportazioni in PDF, PPTX e ODP le portano con sé, sulla slide successiva, e gli elenchi a frammenti diventano animazioni a clic nel PPTX e nell'ODP (<code>--pdf-fragments</code> scrive una pagina PDF per passo). Dalla v0.18.0; verificato solo in LibreOffice, non in PowerPoint."
