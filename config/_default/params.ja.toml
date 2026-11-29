@@ -54,6 +54,10 @@ what = "<code>--watch</code> は変更された部分を再ビルドし、開い
 name = "複数のデッキ"
 what = "<code>slides -I decks/ -o site/</code> はフォルダー以下のすべてのデッキを変換し、ディレクトリ構成をそのまま再現します。複数のファイル、フォルダー、パターンを一度に指定でき、<code>-P</code> で並列数を指定できます。"
 
+[tr.out.git-function]
+  name = "デッキのバージョン"
+  what = "<code>footer: '{{ git \"describe\" }}'</code> は、デッキのビルド元のタグとコミットに <code>-dirty</code> を加えて表示します。git バイナリは決して実行されず、リポジトリは Go で、7 つの上限の下で読み取られます。 <a href=\"https://go-slides.github.io/docs/latest/templates/\">テンプレート →</a>"
+
 [tr.out.transitions]
 name = "トランジション"
 what = "marp-cli の <code>&lt;!-- transition: fade 1s --&gt;</code> と 33 種類の組み込みトランジションを、ブラウザの View Transition API で再生します。画面上のコントローラーと <code>--template bare</code> にも対応しています。PDF、PPTX、ODP へのエクスポートも次のスライドに書き込んで引き継ぎ、フラグメント化されたリストは PPTX と ODP ではクリックで進むビルドになります（<code>--pdf-fragments</code> はステップごとに PDF の 1 ページを書き出します）。v0.18.0 以降。LibreOffice でのみ確認しており、PowerPoint では検証していません。"

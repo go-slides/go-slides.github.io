@@ -104,6 +104,10 @@
 [tr.out.many-decks]
   name = "Viele Decks"
   what = "<code>slides -I decks/ -o site/</code> konvertiert jedes Deck unter einem Ordner und spiegelt den Baum; mehrere Dateien, ein Ordner oder ein Muster auf einmal, <code>-P</code> gleichzeitig."
+[tr.out.git-function]
+  name = "Die Version der Präsentation"
+  what = "<code>footer: '{{ git \"describe\" }}'</code> gibt das Tag und den Commit aus, aus denen das Deck gebaut wurde, plus <code>-dirty</code>. Das git-Binary wird nie gestartet: Das Repository wird in Go gelesen, unter 7 Grenzen. <a href=\"https://go-slides.github.io/docs/latest/templates/\">Templates →</a>"
+
 [tr.out.transitions]
   name = "Übergänge"
   what = "Das <code>&lt;!-- transition: fade 1s --&gt;</code> von marp-cli mit seinen 33 eingebauten Übergängen, abgespielt mit der View Transition API des Browsers; ein Bedienelement auf dem Bildschirm; <code>--template bare</code>. Die Exporte nach PDF, PPTX und ODP übernehmen sie ebenfalls, auf der nächsten Folie, und fragmentierte Listen werden in PPTX und ODP zu Einblendungen per Klick (<code>--pdf-fragments</code> schreibt pro Schritt eine PDF-Seite). Seit v0.18.0; nur in LibreOffice geprüft, nicht in PowerPoint verifiziert."

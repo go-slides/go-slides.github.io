@@ -56,6 +56,10 @@ what = "<code>--watch</code> 只重新构建变动的部分并刷新已打开的
 name = "批量演示文稿"
 what = "<code>slides -I decks/ -o site/</code> 转换文件夹下的所有演示文稿并保持目录结构；可一次处理多个文件、一个文件夹或一个通配模式，<code>-P</code> 个并行。"
 
+[tr.out.git-function]
+  name = "幻灯片的版本"
+  what = "<code>footer: '{{ git \"describe\" }}'</code> 会打印构建幻灯片所依据的标签和提交，以及 <code>-dirty</code>。从不运行 git 二进制文件：仓库用 Go 读取，受 7 项限制。 <a href=\"https://go-slides.github.io/docs/latest/templates/\">模板 →</a>"
+
 [tr.out.transitions]
 name = "过渡动画"
 what = "marp-cli 的 <code>&lt;!-- transition: fade 1s --&gt;</code>，包含 33 种内置过渡，借助浏览器的 View Transition API 播放；附带屏幕控制器；<code>--template bare</code>。PDF、PPTX 和 ODP 导出也会带上它们，写在下一张幻灯片上；分片列表在 PPTX 和 ODP 中成为点击触发的逐步构建（<code>--pdf-fragments</code> 每个步骤写出一页 PDF）。自 v0.18.0 起；只在 LibreOffice 中检查过，未在 PowerPoint 中验证。"
