@@ -133,7 +133,7 @@ jobs:
           # `slides theme verify` accepts the download; a second browser with empty
           # storage imports it and shows the same theme
           # (the CLI of the go-slides version the page is built with)
-          GOBIN="$RUNNER_TEMP/bin" go -C "${{ github.workspace }}/tools/slides" install github.com/go-slides/slides/cmd/slides
+          GOBIN="$RUNNER_TEMP/bin" go -C "${{ github.workspace }}/site/tools/slides" install github.com/go-slides/slides/cmd/slides
           mkdir -p "$RUNNER_TEMP/themefixtures"
           THEME_FIXTURES_OUT="$RUNNER_TEMP/themefixtures" go test -run TestWriteThemeFixturesForBrowser .
           SLIDES="$RUNNER_TEMP/bin/slides" node browsertest/themeeditor.cjs "http://127.0.0.1:$(cat "$RUNNER_TEMP/port")/playground/" "$RUNNER_TEMP/themefixtures" "$RUNNER_TEMP/downloads-theme" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -171,7 +171,7 @@ jobs:
           # emoji (TestWelcomeNeedsNoLazyFile): the kit says no first visit may
           # fetch a lazy file, and the math font and the emoji pack are lazy.
           # The hooks ask for them when their feature is used.
-          "$(go -C "${{ github.workspace }}/tools/landingkit" tool -n github.com/go-fleettools/landingkit/cmd/landingkit)" wasmcache testkit -out "$RUNNER_TEMP/wckit"
+          "$(go -C "${{ github.workspace }}/site/tools/landingkit" tool -n github.com/go-fleettools/landingkit/cmd/landingkit)" wasmcache testkit -out "$RUNNER_TEMP/wckit"
           node "$RUNNER_TEMP/wckit/wasmcache-e2e.cjs" --root "$RUNNER_TEMP/public" --page /playground/ --scope /playground/ \
             --asset /playground/playground.wasm --asset /playground/wasm_exec.js --api /api/git/ \
             --ready 'globalThis.goSlidesReady && document.querySelector(".stage").classList.contains("ready") && !goSlidesDebug().busy' \
