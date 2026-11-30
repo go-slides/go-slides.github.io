@@ -133,7 +133,7 @@ jobs:
           # `slides theme verify` accepts the download; a second browser with empty
           # storage imports it and shows the same theme
           # (the CLI of the go-slides version the page is built with)
-          GOBIN="$RUNNER_TEMP/bin" go install "github.com/go-slides/slides/cmd/slides@$(go list -m -f '{{.Version}}' github.com/go-slides/slides)"
+          GOBIN="$RUNNER_TEMP/bin" go build -o "$RUNNER_TEMP/bin/slides" github.com/go-slides/slides/cmd/slides
           mkdir -p "$RUNNER_TEMP/themefixtures"
           THEME_FIXTURES_OUT="$RUNNER_TEMP/themefixtures" go test -run TestWriteThemeFixturesForBrowser .
           SLIDES="$RUNNER_TEMP/bin/slides" node browsertest/themeeditor.cjs "http://127.0.0.1:$(cat "$RUNNER_TEMP/port")/playground/" "$RUNNER_TEMP/themefixtures" "$RUNNER_TEMP/downloads-theme" | tee -a "$GITHUB_STEP_SUMMARY"

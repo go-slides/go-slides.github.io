@@ -44,7 +44,7 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           for attempt in 1 2 3; do
-            go run github.com/mxschmitt/playwright-go/cmd/playwright@"${PLAYWRIGHT_VERSION}" install --with-deps chromium firefox && exit 0
+            go run github.com/mxschmitt/playwright-go/cmd/playwright@v0.6401.0 install --with-deps chromium firefox && exit 0
             echo "::warning::playwright install failed (attempt ${attempt} of 3)"
             sleep $((attempt * 10))
           done
