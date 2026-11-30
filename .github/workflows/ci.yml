@@ -44,7 +44,7 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           for attempt in 1 2 3; do
-            go run github.com/mxschmitt/playwright-go/cmd/playwright@v0.6401.0 install --with-deps chromium firefox && exit 0
+            "$(go -C "${{ github.workspace }}/tools/playwright" tool -n github.com/mxschmitt/playwright-go/cmd/playwright)" install --with-deps chromium firefox && exit 0
             echo "::warning::playwright install failed (attempt ${attempt} of 3)"
             sleep $((attempt * 10))
           done
@@ -56,7 +56,7 @@ jobs:
           token="${RUNNER_TEMP}/secondorigin-token"
           trap 'rm -f "${token}"' EXIT
           printf '%s' '${{ github.token }}' > "${token}"
-          go run github.com/go-fleettools/fleettools/cmd/secondorigin@v0.105.0 \
+          "$(go -C "${{ github.workspace }}/tools/secondorigin" tool -n github.com/go-fleettools/fleettools/cmd/secondorigin)" \
             verify --token-file "${token}" --retry 3 --browser chromium --browser firefox
 
   build:
@@ -82,7 +82,7 @@ jobs:
       # (.github/actions/wasmcache, playground.yml, wasmcache-repeat.yml) and
       # as go.mod.
       - name: landingkit check
-        run: go run github.com/go-fleettools/landingkit/cmd/landingkit@v0.36.0 check public
+        run: env "$(go -C "${{ github.workspace }}/tools/landingkit" tool -n github.com/go-fleettools/landingkit/cmd/landingkit)" check public
       # A page that builds and says nothing is a page nobody notices is empty.
       - name: every repository is on it
         run: |

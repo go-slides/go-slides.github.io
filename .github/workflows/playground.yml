@@ -51,7 +51,7 @@ jobs:
       - name: the module, and its size budget (11 MB gzipped; 12.75 MB before the video reader became video-worker.wasm)
         run: go run ./cmd/build --out "$RUNNER_TEMP/site" --max-gzip 11000000| tee -a "$GITHUB_STEP_SUMMARY"
       - name: govulncheck
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+        run: env "$(go -C "${{ github.workspace }}/tools/govulncheck" tool -n golang.org/x/vuln/cmd/govulncheck)" ./...
 
   browser:
     runs-on: ubuntu-latest
@@ -171,7 +171,7 @@ jobs:
           # emoji (TestWelcomeNeedsNoLazyFile): the kit says no first visit may
           # fetch a lazy file, and the math font and the emoji pack are lazy.
           # The hooks ask for them when their feature is used.
-          go run github.com/go-fleettools/landingkit/cmd/landingkit@v0.36.0 wasmcache testkit -out "$RUNNER_TEMP/wckit"
+          "$(go -C "${{ github.workspace }}/tools/landingkit" tool -n github.com/go-fleettools/landingkit/cmd/landingkit)" wasmcache testkit -out "$RUNNER_TEMP/wckit"
           node "$RUNNER_TEMP/wckit/wasmcache-e2e.cjs" --root "$RUNNER_TEMP/public" --page /playground/ --scope /playground/ \
             --asset /playground/playground.wasm --asset /playground/wasm_exec.js --api /api/git/ \
             --ready 'globalThis.goSlidesReady && document.querySelector(".stage").classList.contains("ready") && !goSlidesDebug().busy' \
