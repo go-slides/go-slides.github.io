@@ -127,10 +127,10 @@ what = "go-webengine/engine v0.48.0 は、可変フォントの静的インス�
   what = "<code>--embed-assets</code> は HTML ページを 1 つのファイルにします。ローカル画像と CSS の <code>url()</code> は <code>data:</code> URL になります（6 スライドで 2.76 MB）。<code>--pdf-raster-format jpeg</code> はラスター PDF のページを 4 分の 1 にします（4.0 MB → 1.0 MB）。<code>--set git.tag=…</code> は <code>git</code> 関数を置き換えます。<a href=\"https://go-slides.github.io/docs/latest/cli/\">コマンドライン →</a>"
 
 [tr.repo.slides]
-blurb = "`slides` コマンドとそのライブラリ。Marp の Markdown を Go で解析・レンダリングし、その上に Go テンプレートとkind（スライドの種類）を加えます。v0.26.1 としてリリース済み：`go install github.com/go-slides/slides/cmd/slides@latest`。"
+blurb = "`slides` コマンドとそのライブラリ。Marp の Markdown を Go で解析・レンダリングし、その上に Go テンプレートとkind（スライドの種類）を加えます。v0.31.1 としてリリース済み：`go install github.com/go-slides/slides/cmd/slides@latest`。"
 
 [tr.repo.docs]
-blurb = "v0.26.1 を解説するドキュメント（Hugo + Hextra）。入門、Marp との互換性、テンプレート、kind、コマンドラインを扱います。<a href=\"https://github.com/go-slides/docs\">ソース →</a>"
+blurb = "v0.31.1 を解説するドキュメント（Hugo + Hextra）。入門、Marp との互換性、テンプレート、kind、コマンドラインを扱います。<a href=\"https://github.com/go-slides/docs\">ソース →</a>"
 
 [tr.repo.vscode]
 blurb = "Marp for VS Code が Marp にとってそうであるように、go-slides のための VS Code 拡張機能です。WebAssembly にコンパイルした go-slides が VS Code の Markdown プレビューでデッキを表示し（バイナリ不要、vscode.dev でも動作）、テンプレートを経由してもエディターと同期スクロールし、エラーは「問題」パネルに表示され、ディレクティブ・kind・テンプレート関数を補完し、エディターの横に一覧ビューと発表者ビューを開き、<code>slides</code> でエクスポートし、PDF はタグ付きでアクセシブルです。GitHub のリリースに添付された <code>.vsix</code> をインストールしてください。Marketplace と Open VSX での公開は準備中で、まだ公開されていません。<a href=\"https://go-slides.github.io/docs/latest/vscode/\">VS Code →</a>"

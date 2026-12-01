@@ -129,10 +129,10 @@
   what = "<code>--embed-assets</code> faz da página HTML um único ficheiro: as imagens locais e os <code>url()</code> de CSS passam a URLs <code>data:</code> (2,76 MB para uma apresentação de 6 slides). <code>--pdf-raster-format jpeg</code> torna as páginas do PDF raster 4 vezes menores (4,0 MB → 1,0 MB); <code>--set git.tag=…</code> substitui a função <code>git</code>. <a href=\"https://go-slides.github.io/docs/latest/cli/\">Linha de comando →</a>"
 
 [tr.repo.slides]
-  blurb = "O comando `slides` e a sua biblioteca: o Markdown do Marp analisado e renderizado em Go, com templates Go e kinds de slide por cima. Lançada como v0.26.1: `go install github.com/go-slides/slides/cmd/slides@latest`."
+  blurb = "O comando `slides` e a sua biblioteca: o Markdown do Marp analisado e renderizado em Go, com templates Go e kinds de slide por cima. Lançada como v0.31.1: `go install github.com/go-slides/slides/cmd/slides@latest`."
 
 [tr.repo.docs]
-  blurb = "A documentação (Hugo + Hextra), que descreve a v0.26.1: primeiros passos, compatibilidade com o Marp, templates, kinds e a linha de comando. <a href=\"https://github.com/go-slides/docs\">Código-fonte →</a>"
+  blurb = "A documentação (Hugo + Hextra), que descreve a v0.31.1: primeiros passos, compatibilidade com o Marp, templates, kinds e a linha de comando. <a href=\"https://github.com/go-slides/docs\">Código-fonte →</a>"
 
 [tr.repo.vscode]
   blurb = "A extensão do VS Code, como o Marp for VS Code é do Marp: apresentações pré-visualizadas na pré-visualização de Markdown do VS Code pelo go-slides compilado para WebAssembly (sem binário, funciona no vscode.dev), rolagem sincronizada com o editor mesmo através de templates, erros no painel Problems, autocompletar de diretivas, kinds e funções de template, uma visão geral e uma visão do apresentador ao lado do editor, exportação por meio do <code>slides</code>, com um PDF acessível e etiquetado. Instale o <code>.vsix</code> anexado à release do GitHub; a publicação no Marketplace e no Open VSX está preparada, mas ainda não foi feita. <a href=\"https://go-slides.github.io/docs/latest/vscode/\">VS Code →</a>"
