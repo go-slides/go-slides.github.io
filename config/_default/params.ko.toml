@@ -129,10 +129,10 @@
   what = "<code>--embed-assets</code>는 HTML 페이지를 하나의 파일로 만듭니다. 로컬 이미지와 CSS <code>url()</code>이 <code>data:</code> URL이 됩니다(슬라이드 6장에 2.76 MB). <code>--pdf-raster-format jpeg</code>는 래스터 PDF의 페이지를 4배 작게 합니다(4.0 MB → 1.0 MB). <code>--set git.tag=…</code>는 <code>git</code> 함수를 대체합니다. <a href=\"https://go-slides.github.io/docs/latest/cli/\">명령줄 →</a>"
 
 [tr.repo.slides]
-  blurb = "`slides` 명령과 그 라이브러리: Marp의 Markdown을 Go로 파싱하고 렌더링하며, 그 위에 Go 템플릿과 슬라이드 kind를 더했습니다. v0.26.1으로 릴리스됨: `go install github.com/go-slides/slides/cmd/slides@latest`."
+  blurb = "`slides` 명령과 그 라이브러리: Marp의 Markdown을 Go로 파싱하고 렌더링하며, 그 위에 Go 템플릿과 슬라이드 kind를 더했습니다. v0.31.1으로 릴리스됨: `go install github.com/go-slides/slides/cmd/slides@latest`."
 
 [tr.repo.docs]
-  blurb = "v0.26.1을 설명하는 문서(Hugo + Hextra): 시작하기, Marp 호환성, 템플릿, kind, 명령줄. <a href=\"https://github.com/go-slides/docs\">소스 →</a>"
+  blurb = "v0.31.1을 설명하는 문서(Hugo + Hextra): 시작하기, Marp 호환성, 템플릿, kind, 명령줄. <a href=\"https://github.com/go-slides/docs\">소스 →</a>"
 
 [tr.repo.vscode]
   blurb = "Marp for VS Code가 Marp에 해 주는 역할을 하는 VS Code 확장입니다. WebAssembly로 컴파일된 go-slides가 VS Code의 Markdown 미리 보기에 덱을 표시하며(바이너리 불필요, vscode.dev에서도 동작), 템플릿을 거쳐도 편집기와 스크롤이 맞춰지고, 오류는 Problems 패널에, 디렉티브·kind·템플릿 함수 자동 완성, 편집기 옆의 개요 보기와 발표자 보기, <code>slides</code>를 통한 내보내기(태그가 붙은 접근성 PDF)를 제공합니다. GitHub 릴리스에 첨부된 <code>.vsix</code>를 설치하세요. Marketplace와 Open VSX 게시는 준비되어 있지만 아직 올라가지 않았습니다. <a href=\"https://go-slides.github.io/docs/latest/vscode/\">VS Code →</a>"

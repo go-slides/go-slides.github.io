@@ -129,10 +129,10 @@
   what = "<code>--embed-assets</code> робить сторінку HTML одним файлом: локальні зображення та <code>url()</code> у CSS стають URL <code>data:</code> (2,76 МБ для презентації з 6 слайдів). <code>--pdf-raster-format jpeg</code> зменшує сторінки растрового PDF вчетверо (4,0 МБ → 1,0 МБ); <code>--set git.tag=…</code> підміняє функцію <code>git</code>. <a href=\"https://go-slides.github.io/docs/latest/cli/\">Командний рядок →</a>"
 
 [tr.repo.slides]
-  blurb = "Команда `slides` та її бібліотека: Markdown Marp, розібраний і відрендерений на Go, з шаблонами Go та kinds слайдів понад тим. Випущено як v0.26.1: `go install github.com/go-slides/slides/cmd/slides@latest`."
+  blurb = "Команда `slides` та її бібліотека: Markdown Marp, розібраний і відрендерений на Go, з шаблонами Go та kinds слайдів понад тим. Випущено як v0.31.1: `go install github.com/go-slides/slides/cmd/slides@latest`."
 
 [tr.repo.docs]
-  blurb = "Документація (Hugo + Hextra), що описує v0.26.1: початок роботи, сумісність з Marp, шаблони, kinds і командний рядок. <a href=\"https://github.com/go-slides/docs\">Джерело →</a>"
+  blurb = "Документація (Hugo + Hextra), що описує v0.31.1: початок роботи, сумісність з Marp, шаблони, kinds і командний рядок. <a href=\"https://github.com/go-slides/docs\">Джерело →</a>"
 
 [tr.repo.vscode]
   blurb = "Розширення VS Code, як Marp for VS Code — для Marp: презентації переглядаються в попередньому перегляді Markdown VS Code за допомогою go-slides, скомпільованого в WebAssembly (без бінарного файла, працює на vscode.dev), прокрутка синхронна з редактором навіть крізь шаблони, помилки на панелі Problems, автодоповнення директив, kinds і функцій шаблонів, вигляд огляду й вигляд доповідача поруч із редактором, експорт через <code>slides</code>, з доступним, тегованим PDF. Встановіть <code>.vsix</code>, доданий до випуску на GitHub; публікацію на Marketplace та Open VSX підготовлено, але її там ще немає. <a href=\"https://go-slides.github.io/docs/latest/vscode/\">VS Code →</a>"
