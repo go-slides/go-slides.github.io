@@ -120,6 +120,10 @@
   name = "Instâncias de fonte compartilhadas"
   what = "O go-webengine/engine v0.48.0 compartilha as instâncias estáticas de uma fonte variável entre as páginas, em vez de reconstruí-las para cada uma (<a href=\"https://github.com/go-webengine/engine/issues/443\">engine#443</a>), o que corrige a regressão da v0.18.0 à v0.26.0 acompanhada em <a href=\"https://github.com/go-slides/slides/issues/117\">#117</a>. O PDF de 100 slides leva 544 ms com um núcleo (antes 3166 ms) e 256 ms com 16, e chega a um pico de 169 MiB em vez de 2182 MiB; o PPTX de 100 slides leva 692 ms com um núcleo (antes 3299 ms) e 276 ms com 16. O PDF tem 792,4 KiB em vez de 1005,5 KiB, porque a fonte é incorporada 3 vezes em vez de 102; as páginas são idênticas pixel a pixel. <b>O go-slides agora é mais rápido que o marp-cli em cada apresentação, modo e número de núcleos medidos.</b>"
 
+[tr.out.image-size]
+  name = "PDF e PPTX mais leves"
+  what = "As fotos opacas entram no PDF como JPEG em vez de píxeis em bruto, e no PPTX e no ODP como JPEG no tamanho desenhado: numa apresentação real de 6 slides, o PDF passa de 10,0 MB para 1,7 MB e o PPTX de 24,0 MB para 3,9 MB. <a href=\"https://go-slides.github.io/docs/latest/cli/\">Linha de comando →</a>"
+
 [tr.out.embed-assets]
   name = "HTML num só ficheiro, páginas PDF em JPEG"
   what = "<code>--embed-assets</code> faz da página HTML um único ficheiro: as imagens locais e os <code>url()</code> de CSS passam a URLs <code>data:</code> (2,76 MB para uma apresentação de 6 slides). <code>--pdf-raster-format jpeg</code> torna as páginas do PDF raster 4 vezes menores (4,0 MB → 1,0 MB); <code>--set git.tag=…</code> substitui a função <code>git</code>. <a href=\"https://go-slides.github.io/docs/latest/cli/\">Linha de comando →</a>"

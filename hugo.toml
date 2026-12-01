@@ -332,6 +332,11 @@ defaultContentLanguageInSubdir = false
   when = "v0.26.1"
   what = "go-webengine/engine v0.48.0 shares a variable font's static instances across pages instead of rebuilding them for every page (<a href=\"https://github.com/go-webengine/engine/issues/443\">engine#443</a>), which fixes the regression of v0.18.0 to v0.26.0 tracked in <a href=\"https://github.com/go-slides/slides/issues/117\">#117</a>. The 100-slide PDF takes 544 ms on one core (3166 ms before) and 256 ms on 16, and peaks at 169 MiB instead of 2182 MiB; the 100-slide PPTX takes 692 ms on one core (3299 ms before) and 276 ms on 16. The PDF is 792.4 KiB instead of 1005.5 KiB, because the font is embedded 3 times instead of 102; the pages are pixel-identical. <b>go-slides is now faster than marp-cli on every deck, mode and core count measured.</b>"
 [[params.outputs]]
+  name = "Smaller PDF and PPTX"
+  id   = "image-size"
+  when = "v0.31.1"
+  what = "Opaque photos go into the PDF as JPEG instead of raw pixels, and into PPTX and ODP as JPEG at their drawn size: on a real 6-slide deck the PDF is 10.0 MB → 1.7 MB and the PPTX 24.0 MB → 3.9 MB. <a href=\"https://go-slides.github.io/docs/latest/cli/\">Command line →</a>"
+[[params.outputs]]
   name = "One-file HTML, JPEG PDF pages"
   id   = "embed-assets"
   when = "v0.31.0"
