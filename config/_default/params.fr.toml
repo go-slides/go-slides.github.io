@@ -120,6 +120,10 @@
   name = "Instances de police partagées"
   what = "go-webengine/engine v0.48.0 partage les instances statiques d'une police variable entre les pages au lieu de les reconstruire pour chacune (<a href=\"https://github.com/go-webengine/engine/issues/443\">engine#443</a>), ce qui corrige la régression de la v0.18.0 à la v0.26.0 suivie dans <a href=\"https://github.com/go-slides/slides/issues/117\">#117</a>. Le PDF de 100 diapositives prend 544 ms sur un cœur (3166 ms auparavant) et 256 ms sur 16, avec un pic de 169 Mio au lieu de 2182 Mio ; le PPTX de 100 diapositives prend 692 ms sur un cœur (3299 ms auparavant) et 276 ms sur 16. Le PDF pèse 792,4 Kio au lieu de 1005,5 Kio, car la police est incorporée 3 fois au lieu de 102 ; les pages sont identiques au pixel près. <b>go-slides est désormais plus rapide que marp-cli pour chaque présentation, chaque mode et chaque nombre de cœurs mesurés.</b>"
 
+[tr.out.image-size]
+  name = "PDF et PPTX plus légers"
+  what = "Les photos opaques entrent dans le PDF en JPEG au lieu de pixels bruts, et dans le PPTX et l'ODP en JPEG à leur taille d'affichage : sur une vraie présentation de 6 diapositives, le PDF passe de 10,0 Mo à 1,7 Mo et le PPTX de 24,0 Mo à 3,9 Mo. <a href=\"https://go-slides.github.io/docs/latest/cli/\">Ligne de commande →</a>"
+
 [tr.out.embed-assets]
   name = "HTML en un fichier, pages PDF en JPEG"
   what = "<code>--embed-assets</code> fait de la page HTML un seul fichier : images locales et <code>url()</code> CSS deviennent des URL <code>data:</code> (2,76 Mo pour une présentation de 6 diapositives). <code>--pdf-raster-format jpeg</code> rend les pages du PDF raster 4 fois plus petites (4,0 Mo → 1,0 Mo) ; <code>--set git.tag=…</code> remplace la fonction <code>git</code>. <a href=\"https://go-slides.github.io/docs/latest/cli/\">Ligne de commande →</a>"

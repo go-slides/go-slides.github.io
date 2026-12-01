@@ -118,6 +118,10 @@ what = "エクスポートのワーカープールと、複数デッキ用の <c
 name = "フォントインスタンスの共有"
 what = "go-webengine/engine v0.48.0 は、可変フォントの静的インスタンスをページごとに作り直さず、ページ間で共有します（<a href=\"https://github.com/go-webengine/engine/issues/443\">engine#443</a>）。これにより、<a href=\"https://github.com/go-slides/slides/issues/117\">#117</a> で追跡していた v0.18.0 から v0.26.0 までのリグレッションが修正されました。100 スライドの PDF は 1 コアで 544 ms（以前は 3166 ms）、16 コアで 256 ms になり、ピークメモリは 2182 MiB から 169 MiB に下がりました。100 スライドの PPTX は 1 コアで 692 ms（以前は 3299 ms）、16 コアで 276 ms です。PDF のサイズは 1005.5 KiB から 792.4 KiB になりました。フォントの埋め込みが 102 回から 3 回になったためで、ページはピクセル単位で同一です。<b>go-slides は、計測したすべてのデッキ、モード、コア数で marp-cli より速くなりました。</b>"
 
+[tr.out.image-size]
+  name = "より小さな PDF と PPTX"
+  what = "不透明な写真は、PDF では生のピクセルではなく JPEG で、PPTX と ODP では描画サイズの JPEG で格納されます。実際の 6 スライドの資料で、PDF は 10.0 MB → 1.7 MB、PPTX は 24.0 MB → 3.9 MB になりました。<a href=\"https://go-slides.github.io/docs/latest/cli/\">コマンドライン →</a>"
+
 [tr.out.embed-assets]
   name = "1 ファイルの HTML、JPEG の PDF ページ"
   what = "<code>--embed-assets</code> は HTML ページを 1 つのファイルにします。ローカル画像と CSS の <code>url()</code> は <code>data:</code> URL になります（6 スライドで 2.76 MB）。<code>--pdf-raster-format jpeg</code> はラスター PDF のページを 4 分の 1 にします（4.0 MB → 1.0 MB）。<code>--set git.tag=…</code> は <code>git</code> 関数を置き換えます。<a href=\"https://go-slides.github.io/docs/latest/cli/\">コマンドライン →</a>"
