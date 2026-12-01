@@ -24,7 +24,7 @@ jobs:
           go-version: "1.27.4"
           cache: false
       - name: Caddy v2.11.7
-        run: GOBIN="$RUNNER_TEMP/bin" go install github.com/caddyserver/caddy/v2/cmd/caddy@v2.11.7
+        run: GOBIN="$RUNNER_TEMP/bin" go -C "${{ github.workspace }}/tools/caddy" install github.com/caddyserver/caddy/v2/cmd/caddy
       - name: caddy validate
         working-directory: selfhost
         run: |
