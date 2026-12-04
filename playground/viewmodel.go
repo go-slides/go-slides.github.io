@@ -432,6 +432,9 @@ func (vm *ViewModel) changed() {
 	vm.last = Request{ID: vm.next, Source: src, Mode: mode, Presenter: presenter, Files: files, Dirs: dirs, Videos: videos}
 	if vm.Canvas != nil { // nil while the view-model is being built
 		vm.last.Design = vm.Canvas.active()
+		if vm.last.Design {
+			vm.last.DesignKey = vm.Canvas.key
+		}
 	}
 	vm.transport.Send(vm.last)
 }

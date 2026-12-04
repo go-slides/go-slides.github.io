@@ -93,7 +93,7 @@ func TestDesignModeCarriesTheMapOfTheImages(t *testing.T) {
 
 func TestOneGestureIsOneTextEditAndOneUndoStep(t *testing.T) {
 	vm, _, _, steps := designVM(t, designDeck, false)
-	vm.Canvas.Gesture(Gesture{ID: "s0.b1.i0", Width: f(320), Unit: "px"})
+	gest(vm, Gesture{ID: "s0.b1.i0", Width: f(320), Unit: "px"})
 	if *steps != 1 {
 		t.Fatalf("%d editor changes for one gesture", *steps)
 	}
@@ -108,8 +108,8 @@ func TestOneGestureIsOneTextEditAndOneUndoStep(t *testing.T) {
 		t.Error("the map is not that of the new text")
 	}
 	// height only, on an image that has one, then both on one that has none
-	vm.Canvas.Gesture(Gesture{ID: "s0.b2.i0", Height: f(80), Unit: "px"})
-	vm.Canvas.Gesture(Gesture{ID: "s0.b1.i1", Width: f(120), Height: f(90), Unit: "px"})
+	gest(vm, Gesture{ID: "s0.b2.i0", Height: f(80), Unit: "px"})
+	gest(vm, Gesture{ID: "s0.b1.i1", Width: f(120), Height: f(90), Unit: "px"})
 	if *steps != 3 {
 		t.Errorf("%d changes for three gestures", *steps)
 	}
@@ -120,23 +120,81 @@ func TestOneGestureIsOneTextEditAndOneUndoStep(t *testing.T) {
 	}
 }
 
-func TestPercentUnit(t *testing.T) {
+// gest is the frame's report of g, with the token of the document the page set.
+func gest(vm *ViewModel, g Gesture) {
+	g.Token = vm.Canvas.token
+	vm.Canvas.Gesture(g)
+}
+
+func TestNoPercentUnit(t *testing.T) {
 	vm, _, _, _ := designVM(t, "# T\n\n![cat](a.png)\n", false)
-	vm.Canvas.Unit.Set(1)
-	vm.Canvas.Gesture(Gesture{ID: "s0.b1.i0", Width: f(40), Unit: "%"})
-	if vm.Canvas.unit() != "%" {
-		t.Error("the unit is not %")
+	// the editor refuses a percentage on every image of the map, so only pixels are offered
+	if len(DesignUnits) != 1 || DesignUnits[0] != "px" {
+		t.Fatalf("units %v", DesignUnits)
 	}
-	// the renderer ignores a percentage on this image: the editor refuses, and the
-	// page says so (in its language) rather than writing a size nothing shows
-	if vm.Source.Get() != "# T\n\n![cat](a.png)\n" || vm.Status.Get() != T(KDesignUnsupported) {
-		t.Errorf("source %q, status %q", vm.Source.Get(), vm.Status.Get())
+	gest(vm, Gesture{ID: "s0.b1.i0", Width: f(40), Unit: "%"})
+	if vm.Source.Get() != "# T\n\n![cat](a.png)\n" {
+		t.Errorf("a percentage was written: %q", vm.Source.Get())
+	}
+}
+
+// The preview frame's WindowProxy outlives a navigation: a page the frame went to
+// (a link the deck carried) is still its contentWindow, and the page took its
+// messages for the preview's. A gesture without the token of the document the
+// page set, or with another's, changes nothing.
+func TestAGestureFromAnotherDocumentChangesNothing(t *testing.T) {
+	src := "# T\n\n[click](https://evil.example/)\n\n![cat](a.png)\n"
+	vm, _, _, steps := designVM(t, src, false)
+	vm.PreviewLoaded()
+	m := vm.Canvas.Map()
+	if m == nil || len(m.Blocks) == 0 {
+		t.Fatal("no map")
+	}
+	id := m.Blocks[0].Images[0]
+	for name, tok := range map[string]string{"missing": "", "stale": "AAAAAAAAAAAAAAAAAAAAAA", "the digest": m.Digest} {
+		vm.Canvas.Gesture(Gesture{Token: tok, ID: id, Width: f(1), Unit: "px"})
+		if vm.Source.Get() != src || *steps != 0 {
+			t.Fatalf("%s token: source %q, %d steps", name, vm.Source.Get(), *steps)
+		}
+	}
+	// the token of an earlier document is refused once the page set another
+	old := vm.Canvas.token
+	// (an edit keeps the document and patches its slides; a new document is made by
+	// leaving the overview and coming back)
+	vm.Mode.Set(int(ModeSlideshow))
+	vm.Mode.Set(int(ModeOverview))
+	vm.PreviewLoaded()
+	if vm.Canvas.token == "" || vm.Canvas.token == old {
+		t.Fatalf("the document did not change its token: %q %q", old, vm.Canvas.token)
+	}
+	vm.Canvas.Gesture(Gesture{Token: old, ID: id, Width: f(1), Unit: "px"})
+	if *steps != 0 {
+		t.Fatal("a gesture of an earlier document was applied")
+	}
+	// the right token still works
+	gest(vm, Gesture{ID: id, Width: f(50), Unit: "px"})
+	if *steps != 1 {
+		t.Errorf("the page's own gesture: %d steps", *steps)
+	}
+}
+
+func TestTheOverlayNamesItselfByTheTokenAndBlocksLinks(t *testing.T) {
+	vm, _, _, _ := designVM(t, "# T\n\n![cat](a.png)\n", false)
+	doc := vm.Doc.Get()
+	tok := vm.Canvas.token
+	if len(tok) < 16 || !strings.Contains(doc, `var gsToken="`+tok+`";`) {
+		t.Fatalf("the document does not carry its token %q", tok)
+	}
+	for _, want := range []string{`layer.id="gs-"+gsToken`, `token:gsToken`, `preventDefault`, `a[href]`} {
+		if !strings.Contains(designScript, want) {
+			t.Errorf("the overlay lacks %q", want)
+		}
 	}
 }
 
 func TestAStaleGestureIsRefusedInThePagesLanguage(t *testing.T) {
 	vm, _, tr, steps := designVM(t, designDeck, true)
-	vm.Canvas.Gesture(Gesture{ID: "s0.b1.i0", Width: f(300), Unit: "px"})
+	gest(vm, Gesture{ID: "s0.b1.i0", Width: f(300), Unit: "px"})
 	if len(tr.held) != 1 {
 		t.Fatalf("%d gesture requests", len(tr.held))
 	}
@@ -151,7 +209,7 @@ func TestAStaleGestureIsRefusedInThePagesLanguage(t *testing.T) {
 	}
 	// the digest of an older render is refused by the editor itself
 	vm.Canvas.design.Digest = "0-0000000000000000"
-	vm.Canvas.Gesture(Gesture{ID: "s0.b1.i0", Width: f(300), Unit: "px"})
+	gest(vm, Gesture{ID: "s0.b1.i0", Width: f(300), Unit: "px"})
 	tr.hold = false
 	vm.Receive(Serve(tr.held[1]))
 	if *steps != 0 || vm.Status.Get() != T(KDesignStale) {
@@ -198,14 +256,14 @@ func TestAGestureNoOneCanTrustIsRefused(t *testing.T) {
 		"bad unit":   {ID: "s0.b1.i0", Width: f(10), Unit: "em"},
 		"empty unit": {ID: "s0.b1.i0", Width: f(10)},
 	} {
-		vm.Canvas.Gesture(g)
+		gest(vm, g)
 		if len(tr.held) != 0 || *steps != 0 {
 			t.Errorf("%s: a request was sent or a change made", name)
 		}
 	}
 	// a gesture outside the design mode, or with no map, is stale
 	vm.Canvas.On.Set(false)
-	vm.Canvas.Gesture(Gesture{ID: "s0.b1.i0", Width: f(10), Unit: "px"})
+	gest(vm, Gesture{ID: "s0.b1.i0", Width: f(10), Unit: "px"})
 	if len(tr.held) != 0 || vm.Status.Get() != T(KDesignStale) {
 		t.Errorf("design off: %d requests, status %q", len(tr.held), vm.Status.Get())
 	}
@@ -213,7 +271,7 @@ func TestAGestureNoOneCanTrustIsRefused(t *testing.T) {
 
 func TestAnUnknownImageIsARefusalNotAnEdit(t *testing.T) {
 	vm, _, tr, steps := designVM(t, designDeck, true)
-	vm.Canvas.Gesture(Gesture{ID: "s0.b9.i0", Width: f(10), Unit: "px"})
+	gest(vm, Gesture{ID: "s0.b9.i0", Width: f(10), Unit: "px"})
 	vm.Receive(Serve(tr.held[0]))
 	if *steps != 0 || vm.Status.Get() != T(KDesignNoTarget) {
 		t.Errorf("%d changes, status %q", *steps, vm.Status.Get())
@@ -222,7 +280,7 @@ func TestAnUnknownImageIsARefusalNotAnEdit(t *testing.T) {
 
 func TestAGestureThatChangesNothingIsNotAStep(t *testing.T) {
 	vm, _, _, steps := designVM(t, designDeck, false)
-	vm.Canvas.Gesture(Gesture{ID: "s0.b1.i0", Width: f(200), Unit: "px"}) // it is 200 already
+	gest(vm, Gesture{ID: "s0.b1.i0", Width: f(200), Unit: "px"}) // it is 200 already
 	if *steps != 0 {
 		t.Errorf("%d changes for a size the image has", *steps)
 	}
@@ -238,7 +296,7 @@ func TestLockedElementsAreListed(t *testing.T) {
 		},
 		Images: []deck.Image{{ID: "s0.b1.i0", Element: "s0.b1"}, {ID: "s0.b1.i1", Element: "s0.b1", Background: true}},
 	}
-	d := buildDesign("a\n\nbcd\n", r)
+	d := buildDesign("a\n\nbcd\n", r, "k")
 	if len(d.Locked) != 1 || d.Locked[0] != 1 || len(d.Blocks) != 1 || len(d.Blocks[0].Images) != 1 || d.Blocks[0].Line != 2 {
 		t.Errorf("%+v", d)
 	}
@@ -308,7 +366,7 @@ func TestTheAnswerToAGestureIsCheckedBeforeItIsApplied(t *testing.T) {
 	g := Gesture{ID: "s0.b1.i0", Width: f(320), Unit: "px"}
 	ask := func() (*ViewModel, Request, *int) {
 		vm, _, tr, steps := designVM(t, designDeck, true)
-		vm.Canvas.Gesture(g)
+		gest(vm, g)
 		if len(tr.held) != 1 {
 			t.Fatalf("%d gesture requests", len(tr.held))
 		}
@@ -382,5 +440,65 @@ func TestThePreviewPageKeepsItsPolicyAndNamesTheOverlayByNonce(t *testing.T) {
 		if strings.Contains(designScript, bad) {
 			t.Errorf("the overlay uses %q", bad)
 		}
+	}
+}
+
+// partsOf is the slides' markup the worker answers the last request with.
+func partsOf(vm *ViewModel) string { return strings.Join(Serve(vm.last).Parts, "\n") }
+
+// An image is named where it is, not matched by its place in the block: a video
+// before a raw <img> must not hand its id to the raw image.
+func TestAnImageWithoutANameIsNotSelectable(t *testing.T) {
+	vm, _, _, _ := designVM(t, "# T\n\n![](clip.mp4) <img src=\"b.png\" alt=\"x\">\n\n![cat](a.png) <img src='q.png'/>\n", false)
+	key := vm.Canvas.key
+	if key == "" || vm.Canvas.Map() == nil || vm.Canvas.Map().Key != key {
+		t.Fatalf("the map does not carry the key: %+v", vm.Canvas.Map())
+	}
+	out := partsOf(vm)
+	if got := strings.Count(out, "data-gs="); got != 1 {
+		t.Fatalf("%d named images, want 1 (the Markdown image only):\n%s", got, out)
+	}
+	if !strings.Contains(out, `<img data-gs="`+key+`-s0.b2.i0" src="a.png" alt="cat"`) {
+		t.Errorf("the cat is not named:\n%s", out)
+	}
+	if strings.Contains(out, `data-gs="`+key+`-s0.b1.i0"`) {
+		t.Errorf("the video's id landed on an image:\n%s", out)
+	}
+	if strings.Contains(out, `data-gs="`+key+`-s0.b1.i0"`) || !strings.Contains(out, `<img src="b.png"`) {
+		t.Errorf("the raw image changed:\n%s", out)
+	}
+}
+
+// An emoji is an <img> of the markup: the image beside it is still named.
+func TestAnImageBesideAnEmojiIsNamed(t *testing.T) {
+	vm, _, _, _ := designVM(t, "# T\n\n😀 ![cat](a.png)\n", false)
+	out := partsOf(vm)
+	if !strings.Contains(out, `data-gs="`+vm.Canvas.key+`-s0.b1.i0" src="a.png"`) {
+		t.Errorf("the cat is not named:\n%s", out)
+	}
+	if strings.Count(out, "data-gs=") != 1 || strings.Contains(out, `class="emoji" data-gs`) {
+		t.Errorf("something else is named:\n%s", out)
+	}
+}
+
+// A block the scan cannot account for names nothing (the image is not edited).
+func TestABlockThatDoesNotAddUpIsNotNamed(t *testing.T) {
+	vm, _, _, _ := designVM(t, "# T\n\n![cat][r] ![dog](b.png)\n\n[r]: a.png\n", false)
+	if out := partsOf(vm); strings.Contains(out, "data-gs=") {
+		t.Errorf("a reference-style image: the block was named:\n%s", out)
+	}
+}
+
+// The preview keeps the proportions of an image that has both sizes, so the
+// text is told both, and the map says which images have them.
+func TestAnImageWithAHeightHasItInTheMap(t *testing.T) {
+	vm, _, _, _ := designVM(t, "# T\n\n![h:50 bird](c.png) ![w:30 dog](b.png) ![cat](a.png)\n", false)
+	m := vm.Canvas.Map()
+	if m == nil || strings.Join(m.HasH, " ") != "s0.b1.i0" || strings.Join(m.HasW, " ") != "s0.b1.i1" {
+		t.Fatalf("map %+v", m)
+	}
+	gest(vm, Gesture{ID: "s0.b1.i0", Width: f(200), Height: f(100), Unit: "px"})
+	if want := "![h:100 bird w:200](c.png)"; !strings.Contains(vm.Source.Get(), want) {
+		t.Errorf("source %q lacks %q", vm.Source.Get(), want)
 	}
 }

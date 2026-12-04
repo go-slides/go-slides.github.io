@@ -11,14 +11,27 @@ import (
 	playground "github.com/go-slides/go-slides.github.io/playground"
 )
 
+// previewOurs says the preview frame holds the srcdoc this page set: the frame's
+// origin is opaque, hence the target "*", so nothing is posted to it after it
+// navigated elsewhere.
+var previewOurs bool
+
+// srcdocPending says a srcdoc was set and its load has not come yet.
+var srcdocPending bool
+
+// markPreview records what a load of the preview frame means: the load of the
+// srcdoc this page set (pending), or of some other document the frame went to.
+func markPreview(pending bool) bool {
+	previewOurs = pending
+	return pending
+}
+
 // PostDesign tells the preview frame the state of the design mode: whether it
 // is on, the unit, the lock badge's text and the map of the images the render
-// holds (see playground's designScript). The frame's origin is opaque, hence
-// "*"; the message is data the frame already shows, and the frame reads it from
-// its parent only.
+// holds (see playground's designScript), while the frame holds our srcdoc.
 func (host) PostDesign(m playground.DesignMessage) {
-	if !previewFrame.Truthy() {
-		return
+	if !previewFrame.Truthy() || !previewOurs {
+		return // no frame, or its document is not the one this page set
 	}
 	msg := map[string]any{"on": m.On, "unit": m.Unit, "lockTip": m.LockTip}
 	if m.Map != nil {
@@ -34,7 +47,15 @@ func (host) PostDesign(m playground.DesignMessage) {
 		for i, s := range m.Map.Locked {
 			locked[i] = s
 		}
-		msg["map"] = map[string]any{"digest": m.Map.Digest, "blocks": blocks, "locked": locked}
+		strs := func(in []string) []any {
+			out := make([]any, len(in))
+			for i, s := range in {
+				out[i] = s
+			}
+			return out
+		}
+		msg["map"] = map[string]any{"digest": m.Map.Digest, "key": m.Map.Key, "blocks": blocks, "locked": locked,
+			"hasW": strs(m.Map.HasW), "hasH": strs(m.Map.HasH)}
 	}
 	if w := previewFrame.Get("contentWindow"); w.Truthy() {
 		w.Call("postMessage", map[string]any{"goSlidesDesign": msg}, "*")
@@ -45,6 +66,9 @@ func (host) PostDesign(m playground.DesignMessage) {
 // another type is left out, and playground.Gesture.valid refuses what is left.
 func gestureOf(v js.Value) playground.Gesture {
 	var g playground.Gesture
+	if s := v.Get("token"); s.Type() == js.TypeString {
+		g.Token = s.String()
+	}
 	if s := v.Get("id"); s.Type() == js.TypeString {
 		g.ID = s.String()
 	}

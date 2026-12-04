@@ -554,6 +554,13 @@ func page() {
 	var docSet time.Time
 	var lastLoad time.Duration
 	frame.Call("addEventListener", "load", js.FuncOf(func(js.Value, []js.Value) any {
+		// A load that is not of a srcdoc this page set is the frame gone elsewhere
+		// (a link the deck carried, were one followed): that document is told
+		// nothing and its gestures are refused (the token, Canvas.Gesture).
+		if !markPreview(srcdocPending) {
+			return nil
+		}
+		srcdocPending = false
 		loaded++
 		lastLoad = time.Since(docSet)
 		// A document that starts where the overview was needs no scroll to
@@ -567,7 +574,9 @@ func page() {
 		return nil
 	}))
 	vm.MediaVersion.Subscribe(func(int) {
-		files.postMedia(frame.Get("contentWindow"))
+		if previewOurs {
+			files.postMedia(frame.Get("contentWindow"))
+		}
 		files.postMedia(rail.Get("contentWindow"))
 		if pres.isOpen() {
 			files.postMedia(pres.win)
@@ -577,12 +586,17 @@ func page() {
 	vm.PresenterDoc.Subscribe(pres.setDoc)
 	vm.Doc.Subscribe(func(d string) {
 		docSet = time.Now()
+		srcdocPending, previewOurs = true, false
 		frame.Set("srcdoc", d)
 	})
 	if d := vm.Doc.Get(); d != "" {
+		srcdocPending, previewOurs = true, false
 		frame.Set("srcdoc", d)
 	}
 	vm.CaretLine.Subscribe(func(l int) {
+		if !previewOurs {
+			return
+		}
 		frame.Get("contentWindow").Call("postMessage", map[string]any{"line": l}, "*")
 	})
 	// A click on a slide in the overview moves the editor to its line. Only

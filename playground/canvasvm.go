@@ -1,6 +1,10 @@
 package playground
 
-import "github.com/go-widgets/mvvm"
+import (
+	"regexp"
+
+	"github.com/go-widgets/mvvm"
+)
 
 // CanvasVM is the design mode's part of the view-model: the person selects an
 // image on the preview and resizes it with the pointer, and the Markdown
@@ -26,23 +30,43 @@ type CanvasVM struct {
 	src    string
 	gid    int
 	gesSrc string
+	// token is the nonce of the preview document the page last set: the only
+	// document whose gestures are taken (Gesture).
+	token string
+	// key names the images of the design renders (Request.DesignKey): drawn once
+	// per view-model, it is not guessable by the deck.
+	key string
 }
 
-// DesignUnits are the units a size is written in, by the index of Unit.
-var DesignUnits = []string{"px", "%"}
-
-// DesignUnitNames are the unit drop-down's entries, in the page's language.
-func DesignUnitNames() []string { return []string{T(KDesignUnitPx), T(KDesignUnitPct)} }
+// DesignUnits are the units a size is written in, by the index of Unit. Only
+// pixels: the editor refuses a percentage on every image of the map (the
+// background images, the only ones it accepts one for, are not in it), so the
+// UI offers none.
+var DesignUnits = []string{"px"}
 
 func newCanvas(vm *ViewModel) *CanvasVM {
-	c := &CanvasVM{vm: vm, On: mvvm.NewObservable(false), Unit: mvvm.NewObservable(0)}
+	c := &CanvasVM{vm: vm, On: mvvm.NewObservable(false), Unit: mvvm.NewObservable(0), key: newNonce()}
 	c.On.Subscribe(func(bool) {
 		c.design = nil
 		c.post()
 		vm.changed() // the render carries the map, or no longer does
 	})
 	c.Unit.Subscribe(func(int) { c.post() })
+	vm.Doc.Subscribe(func(d string) { c.token = docToken(d) })
 	return c
+}
+
+// docTokenRE finds the nonce of a preview document's policy: the token the
+// document's overlay puts in every gesture (render.go writes it into the page).
+var docTokenRE = regexp.MustCompile(`script-src 'nonce-([A-Za-z0-9_-]{16,})'`)
+
+// docToken is the token of the preview document d ("" when it has none, as a
+// presentation page has not: no gesture is accepted for it).
+func docToken(d string) string {
+	if m := docTokenRE.FindStringSubmatch(d); m != nil {
+		return m[1]
+	}
+	return ""
 }
 
 // active says whether a render should carry the map: the design mode is on, in
@@ -91,6 +115,10 @@ func (c *CanvasVM) rendered(r Response) {
 func (c *CanvasVM) Gesture(g Gesture) {
 	vm := c.vm
 	switch {
+	case c.token == "" || g.Token != c.token:
+		// not from the document the page rendered (a page the frame navigated to,
+		// or an older document): nothing is edited, and nothing is said to it
+		c.vm.Status.Set(designRefusal("bad-request"))
 	case !g.valid():
 		c.refuse("bad-request")
 	case !c.active() || c.design == nil || vm.inFlight != 0 || vm.Source.Get() != c.src:
@@ -114,7 +142,7 @@ func (c *CanvasVM) planned(r Response) {
 	src := c.gesSrc
 	c.gid, c.gesSrc = 0, ""
 	if r.Error != "" || r.Plan == nil {
-		c.vm.Status.Set("⚠ " + r.Error)
+		c.vm.Status.Set("⚠ " + T(KDesignWorkerError, r.Error))
 		c.post()
 		return
 	}

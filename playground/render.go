@@ -49,6 +49,10 @@ type Request struct {
 	Videos map[string]Video `json:"videos,omitempty"`
 	// Design asks for the DesignMap of the render (the design mode is on).
 	Design bool `json:"design,omitempty"`
+	// DesignKey is the view-model's unguessable name for the images of a design
+	// render: the worker writes it in the data-gs attribute it gives each
+	// editable image (tagImages).
+	DesignKey string `json:"designKey,omitempty"`
 	// Gesture, when set, asks for the text edit of a gesture made on the preview
 	// instead of a render: the request is the one the render was made of, and the
 	// answer is Response.Plan (see design.go).
@@ -212,7 +216,7 @@ func Serve(req Request) Response {
 	r := editor.Render(editor.Request{Path: DeckPath, Source: req.Source, Files: files, Dirs: dirs})
 	res.Diagnostics, res.Slides = r.Diagnostics, r.Slides
 	if req.Design && r.HTML != "" {
-		res.Design = buildDesign(req.Source, r)
+		res.Design = buildDesign(req.Source, r, req.DesignKey)
 	}
 	switch {
 	case r.HTML == "":
@@ -245,6 +249,9 @@ func Serve(req Request) Response {
 		res.Head, res.Parts = r.Head, r.SlideHTML
 		if res.Parts == nil {
 			res.Parts = []string{}
+		}
+		if res.Design != nil {
+			res.Parts = tagImages(req.Source, r, res.Parts, req.DesignKey)
 		}
 	}
 	res.Millis = time.Since(start).Milliseconds()
@@ -398,7 +405,7 @@ func overviewPage(markup string, top SlideTop) string {
 	}
 	b.WriteString("</script>")
 	// the design mode's overlay (design.go): inert until the page posts to it
-	b.WriteString(`<script nonce="` + nonce + `">` + designScript + `</script>`)
+	b.WriteString(`<script nonce="` + nonce + `">var gsToken="` + nonce + `";` + designScript + `</script>`)
 	b.WriteString(`</body></html>`)
 	return b.String()
 }

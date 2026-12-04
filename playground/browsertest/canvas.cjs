@@ -43,12 +43,13 @@ const DECK = `---\nslides: true\ntheme: default\n---\n\n# Design\n\n![dog](${IMG
   let [ix, iy, iw, ih] = await imgBox();
   if (!(iw > 10)) fail(`the image has no size in the preview: ${iw}x${ih}`);
   await page.mouse.click(ox + ix + iw / 2, oy + iy + ih / 2);
-  await frame.waitForSelector("#go-slides-design [data-handle=e]", { timeout: 10000 });
-  if (!(await frame.$("#go-slides-design [data-selection]"))) fail("no selection outline");
+  // the overlay's id carries a per-document token, so it is found by its prefix
+  await frame.waitForSelector('[id^="gs-"] [data-handle=e]', { timeout: 10000 });
+  if (!(await frame.$('[id^="gs-"] [data-selection]'))) fail("no selection outline");
 
   // drag the east handle 80 px to the right (a slide pixel is a preview pixel / k)
   const before = await dbg();
-  const hr = await frame.evaluate(() => { const r = document.querySelector("#go-slides-design [data-handle=e]").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const hr = await frame.evaluate(() => { const r = document.querySelector('[id^="gs-"] [data-handle=e]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.move(ox + hr[0], oy + hr[1]);
   await page.mouse.down();
   await page.mouse.move(ox + hr[0] + 40, oy + hr[1], { steps: 4 });
@@ -73,7 +74,7 @@ const DECK = `---\nslides: true\ntheme: default\n---\n\n# Design\n\n![dog](${IMG
   if (!(fw > iw + 20)) fail(`the preview did not follow the text: ${iw} -> ${fw}`);
   // the preview is drawn at a scale k of the slide (the text says slide pixels):
   // the image ends where the pointer let go, and the text says the same width at k
-  if (Math.abs(fw - (iw + 80)) > 6) fail(`the preview shows ${fw}px, the pointer let go at ${iw + 80}px`);
+  if (Math.abs(fw - (iw + 80)) > 3) fail(`the preview shows ${fw}px, the pointer let go at ${iw + 80}px`);
   if (m[1] && !(fw / +m[1] > 0.2 && fw / +m[1] < 1.5)) fail(`the preview shows ${fw}px, the text says w:${m[1]}`);
   await page.screenshot({ path: path.join(shots, "canvas.png") });
 

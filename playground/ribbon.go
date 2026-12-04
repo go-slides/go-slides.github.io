@@ -156,8 +156,7 @@ func newRibbon(vm *ViewModel, inv func()) (*toolkit.Ribbon, []func()) {
 			button(act("present-view", KLblPresent, "presentation", vm.Present), false, KTipPresent),
 			toggle(view("preview-pane", KLblPreviewPane, "eye"), vm.PreviewPane, KTipPreviewPane),
 			// the design mode: resize an image on the preview, the text follows
-			toggle(view("design", KLblDesign, "media-image"), vm.Canvas.On, KTipDesign),
-			dropdown(KLblDesignUnit, DesignUnitNames(), vm.Canvas.Unit, KTipDesignUnit)),
+			toggle(view("design", KLblDesign, "media-image"), vm.Canvas.On, KTipDesign)),
 		// one toggle for each pane: it shows the pane, or closes it as the pane's
 		// own close button does (the editor and the preview never both off)
 		group(KGrpEditor, "view-grid", 2,

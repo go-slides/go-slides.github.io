@@ -25,6 +25,13 @@ type DesignMap struct {
 	// Digest is editor.Result.Digest of the render: a gesture is planned against
 	// it, and refused (stale) when the text moved.
 	Digest string `json:"digest"`
+	// Key is the prefix of the data-gs name of every editable <img> (tagImages):
+	// an image is selectable only when it carries Key-<id> for an id of the map.
+	Key string `json:"key"`
+	// HasW and HasH are the ids of the images the deck gives a w: or a h: size: a
+	// drag then writes both sizes, so that the result is what the preview showed.
+	HasW []string `json:"hasW,omitempty"`
+	HasH []string `json:"hasH,omitempty"`
 	// Blocks are the blocks that hold images the person can resize.
 	Blocks []DesignBlock `json:"blocks"`
 	// Locked are the slides with a block a template made: its images are shown
@@ -42,12 +49,18 @@ type DesignBlock struct {
 }
 
 // buildDesign is the DesignMap of a render of src.
-func buildDesign(src string, r editor.Result) *DesignMap {
-	d := &DesignMap{Digest: r.Digest, Blocks: []DesignBlock{}}
+func buildDesign(src string, r editor.Result, key string) *DesignMap {
+	d := &DesignMap{Digest: r.Digest, Key: key, Blocks: []DesignBlock{}}
 	byElem := map[string][]string{}
 	for _, im := range r.Images {
 		if !im.Background {
 			byElem[im.Element] = append(byElem[im.Element], im.ID)
+			if im.Width != "" {
+				d.HasW = append(d.HasW, im.ID)
+			}
+			if im.Height != "" {
+				d.HasH = append(d.HasH, im.ID)
+			}
 		}
 	}
 	lockedSlide := map[int]bool{}
@@ -87,12 +100,14 @@ type Designer interface {
 // imageIDRE is the form of an image id (editor: "<element>.i<k>").
 var imageIDRE = regexp.MustCompile(`^s\d{1,6}\.b\d{1,6}\.i\d{1,6}$`)
 
-// maxDesignSize bounds a size the frame reports: pixels of a slide, or percent.
+// maxDesignSize bounds a size the frame reports: pixels of a slide.
 const maxDesignSize = 100000
 
 // Gesture is a resize the frame reports on release: the image, and the new
 // width and height in Unit (nil: the axis is left alone).
 type Gesture struct {
+	// Token is the nonce of the document that reported it (Canvas.token).
+	Token  string
 	ID     string
 	Width  *float64
 	Height *float64
@@ -102,7 +117,7 @@ type Gesture struct {
 // valid says whether a gesture reported by the frame is well formed: the frame
 // is sandboxed but its content is the deck's, so nothing it sends is trusted.
 func (g Gesture) valid() bool {
-	if !imageIDRE.MatchString(g.ID) || (g.Unit != "px" && g.Unit != "%") {
+	if !imageIDRE.MatchString(g.ID) || g.Unit != "px" {
 		return false
 	}
 	if g.Width == nil && g.Height == nil {

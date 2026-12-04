@@ -528,10 +528,6 @@ const (
 const (
 	KLblDesign           Key = "lbl.design"
 	KTipDesign           Key = "tip.design"
-	KLblDesignUnit       Key = "lbl.designunit"
-	KTipDesignUnit       Key = "tip.designunit"
-	KDesignUnitPx        Key = "design.unit.px"
-	KDesignUnitPct       Key = "design.unit.pct"
 	KDesignLockTip       Key = "design.locktip"
 	KStatusDesignResized Key = "status.designresized"
 	KDesignStale         Key = "design.stale"
@@ -542,4 +538,5 @@ const (
 	KDesignNoTarget      Key = "design.notarget"
 	KDesignParse         Key = "design.parse"
 	KDesignBadRequest    Key = "design.badrequest"
+	KDesignWorkerError   Key = "design.workererror"
 )
