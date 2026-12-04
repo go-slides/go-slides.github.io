@@ -47,6 +47,12 @@ type Request struct {
 	// (the poster frame is decoded from them), so they are in the build's
 	// files, unlike the other media. They are large: see Video.
 	Videos map[string]Video `json:"videos,omitempty"`
+	// Design asks for the DesignMap of the render (the design mode is on).
+	Design bool `json:"design,omitempty"`
+	// Gesture, when set, asks for the text edit of a gesture made on the preview
+	// instead of a render: the request is the one the render was made of, and the
+	// answer is Response.Plan (see design.go).
+	Gesture *editor.Gesture `json:"gesture,omitempty"`
 }
 
 // Video is a video file of a Request. The worker keeps the bytes of the
@@ -149,6 +155,10 @@ type Response struct {
 	Diagnostics  []editor.Diagnostic `json:"diagnostics,omitempty"`
 	Millis       int64               `json:"millis"`
 	Error        string              `json:"error,omitempty"`
+	// Design is the map of the render's images, when the request asked (design
+	// mode); Plan is the answer to a request that carried a Gesture.
+	Design *DesignMap         `json:"design,omitempty"`
+	Plan   *editor.PlanResult `json:"plan,omitempty"`
 }
 
 // Page is the preview's document: the slideshow's, or the overview
@@ -192,8 +202,18 @@ func Serve(req Request) Response {
 		}
 		maps.Copy(files, videos)
 	}
+	if req.Gesture != nil {
+		// the same request the render was made of: the digest binds the ids to it
+		p := editor.Plan(editor.Request{Path: DeckPath, Source: req.Source, Files: files, Dirs: dirs}, *req.Gesture)
+		res.Plan = &p
+		res.Millis = time.Since(start).Milliseconds()
+		return res
+	}
 	r := editor.Render(editor.Request{Path: DeckPath, Source: req.Source, Files: files, Dirs: dirs})
 	res.Diagnostics, res.Slides = r.Diagnostics, r.Slides
+	if req.Design && r.HTML != "" {
+		res.Design = buildDesign(req.Source, r)
+	}
 	switch {
 	case r.HTML == "":
 		// An error: the previous preview stays, the problems say why.
@@ -377,6 +397,8 @@ func overviewPage(markup string, top SlideTop) string {
 		b.WriteString("startAt(" + strconv.Itoa(top.I) + "," + strconv.FormatFloat(f, 'f', 4, 64) + ");")
 	}
 	b.WriteString("</script>")
+	// the design mode's overlay (design.go): inert until the page posts to it
+	b.WriteString(`<script nonce="` + nonce + `">` + designScript + `</script>`)
 	b.WriteString(`</body></html>`)
 	return b.String()
 }

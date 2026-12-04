@@ -145,6 +145,8 @@ jobs:
           node browsertest/panes.cjs "http://127.0.0.1:$(cat "$RUNNER_TEMP/port")/playground/" "$RUNNER_TEMP/shots" | tee -a "$GITHUB_STEP_SUMMARY"
           # the Format tab: marks, shortcuts, the table grid, slide alignment, links
           node browsertest/format.cjs "http://127.0.0.1:$(cat "$RUNNER_TEMP/port")/playground/" "$RUNNER_TEMP/shots" | tee -a "$GITHUB_STEP_SUMMARY"
+          # the design mode: select an image, drag a handle, the text and the preview follow, one Undo
+          node browsertest/canvas.cjs "http://127.0.0.1:$(cat "$RUNNER_TEMP/port")/playground/" "$RUNNER_TEMP/shots" | tee -a "$GITHUB_STEP_SUMMARY"
           # Undo and Redo: Ctrl+Z, the ribbon's buttons, a whole-project step
           node browsertest/history.cjs "http://127.0.0.1:$(cat "$RUNNER_TEMP/port")/playground/" "$RUNNER_TEMP/shots" | tee -a "$GITHUB_STEP_SUMMARY"
           # the GitHub pane as an attacker (a script injected into the page) sees it:

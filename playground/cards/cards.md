@@ -76,6 +76,14 @@ Colours, fonts and a logo, with the WCAG contrast live. Export a `.gsta.xz`.
 
 ---
 
+<!-- _class: invert -->
+
+## Design mode
+
+Drag an image's handles; the Markdown follows, in one undo step.
+
+---
+
 <!-- _class: lead invert -->
 
 # VS Code

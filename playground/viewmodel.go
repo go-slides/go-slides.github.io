@@ -173,6 +173,9 @@ type ViewModel struct {
 	// Format is the Format tab: marks, paragraphs, tables, the slide's alignment
 	// and links, with the state the caret is in.
 	Format *Formatter
+	// Canvas is the design mode: select an image on the preview and resize it
+	// (canvasvm.go).
+	Canvas *CanvasVM
 
 	// fileState is the file panel's (files.go).
 	fileState
@@ -390,6 +393,7 @@ func NewViewModel(t Transport, h Host, fragment string) *ViewModel {
 	vm.SaveAction.Subscribe(vm.chooseSave)
 	vm.Insert = newInserter(vm)
 	vm.Format = newFormatter(vm)
+	vm.Canvas = newCanvas(vm)
 	vm.Insert.RefreshKinds()
 	vm.DiagVersion.Subscribe(func(int) { vm.Insert.RefreshKinds() })
 	vm.changed()
@@ -426,11 +430,18 @@ func (vm *ViewModel) changed() {
 		videos = videosOf(s.Files)
 	}
 	vm.last = Request{ID: vm.next, Source: src, Mode: mode, Presenter: presenter, Files: files, Dirs: dirs, Videos: videos}
+	if vm.Canvas != nil { // nil while the view-model is being built
+		vm.last.Design = vm.Canvas.active()
+	}
 	vm.transport.Send(vm.last)
 }
 
 // Receive takes a render's answer.
 func (vm *ViewModel) Receive(r Response) {
+	if r.Plan != nil || (r.ID != 0 && r.ID == vm.Canvas.gid) { // the answer to a gesture on the preview, not to a render
+		vm.Canvas.planned(r)
+		return
+	}
 	if r.ID != vm.inFlight {
 		return // an answer to a request given up on
 	}
@@ -448,6 +459,7 @@ func (vm *ViewModel) Receive(r Response) {
 		case r.Parts != nil:
 			vm.showOverview(r.Head, r.Parts)
 		}
+		vm.Canvas.rendered(r) // the design mode's map of the images, to the frame
 		if r.PresenterDoc != "" {
 			vm.PresenterDoc.Set(r.PresenterDoc)
 		}
@@ -606,6 +618,7 @@ func (vm *ViewModel) PreviewPlace() SlideTop { return vm.top }
 // PreviewLoaded is the host's word that the preview frame loaded the
 // document last set: an overview waiting for it is applied now.
 func (vm *ViewModel) PreviewLoaded() {
+	vm.Canvas.post() // a new document knows nothing of the design mode yet
 	pv := &vm.pv
 	if !pv.loading {
 		return

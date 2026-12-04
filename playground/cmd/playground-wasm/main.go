@@ -602,6 +602,9 @@ func page() {
 			top.Get("i").Type() == js.TypeNumber && top.Get("f").Type() == js.TypeNumber {
 			vm.PreviewScrolled(playground.SlideTop{I: top.Get("i").Int(), F: top.Get("f").Float()})
 		}
+		if g := data.Get("goSlidesGesture"); g.Type() == js.TypeObject {
+			vm.Canvas.Gesture(gestureOf(g))
+		}
 		if data.Get("goSlidesPatched").Type() == js.TypeNumber {
 			patched++ // only counted, for the browser test's timings
 		}
@@ -713,6 +716,7 @@ func page() {
 			"files": filePaths(vm), "mediaShown": mediaShown, "mediaVersion": vm.MediaVersion.Get(),
 			"presenterDocLength": len(vm.PresenterDoc.Get()), "relayed": pres.relayed,
 			"themeEditor": themeState(vm, scene),
+			"design":      designState(vm),
 			"git":         map[string]any{"mode": vm.GitMode.Get(), "user": vm.GitUser.Get(), "repos": vm.GitRepos.Get(), "repo": vm.GitRepo.Get(), "note": vm.GitNote.Get(), "link": vm.GitLink.Get(), "connected": vm.GitConnected.Get(), "credForge": vm.GitCredForge.Get()},
 		}
 	}))
@@ -735,6 +739,17 @@ func page() {
 	js.Global().Set("goSlidesSetSource", js.FuncOf(func(_ js.Value, a []js.Value) any {
 		if len(a) == 1 && a[0].Type() == js.TypeString {
 			vm.Source.Set(a[0].String())
+		}
+		return nil
+	}))
+	// goSlidesSetDesign(on, unit) switches the design mode, as its ribbon toggle
+	// and unit drop-down do, so a harness need not find them on the canvas.
+	js.Global().Set("goSlidesSetDesign", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		if len(a) >= 2 && a[1].Type() == js.TypeNumber {
+			vm.Canvas.Unit.Set(a[1].Int())
+		}
+		if len(a) >= 1 && a[0].Type() == js.TypeBoolean {
+			vm.Canvas.On.Set(a[0].Bool())
 		}
 		return nil
 	}))

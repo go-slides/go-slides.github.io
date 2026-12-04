@@ -71,8 +71,8 @@ func TestOverviewPageIsLockedDown(t *testing.T) {
 	if m == nil {
 		t.Fatal("no nonce in the CSP")
 	}
-	// two scripts (the media's, the page's), both nonced
-	if n := strings.Count(page, "<script"); n != 2 || strings.Count(page, `<script nonce="`+m[1]+`">`) != n {
+	// three scripts (the media's, the page's, the design overlay's), all nonced
+	if n := strings.Count(page, "<script"); n != 3 || strings.Count(page, `<script nonce="`+m[1]+`">`) != n {
 		t.Fatal("the overview's scripts are not the nonced ones")
 	}
 	if !strings.Contains(page, `class="code-line" data-line=`) {
