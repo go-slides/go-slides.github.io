@@ -274,6 +274,76 @@ func TestChangeOfMakesOneChangeOfManyEdits(t *testing.T) {
 	if _, ok := changeOf(src, []sedit.TextEdit{{Start: 9, End: 12}, {Start: 4, End: 5}}); ok {
 		t.Error("edits out of order were accepted")
 	}
+	if _, ok := changeOf(src, []sedit.TextEdit{{Start: -1, End: 2, Text: "x"}}); ok {
+		t.Error("an edit before the text was accepted")
+	}
+	if _, ok := changeOf(src, []sedit.TextEdit{{Start: 3, End: 1}}); ok {
+		t.Error("an edit that ends before it starts was accepted")
+	}
+	if _, ok := changeOf(src, []sedit.TextEdit{{Start: 2, End: 3, Text: "x"}, {Start: 4, End: len(src) + 1}}); ok {
+		t.Error("an edit that ends past the text was accepted")
+	}
+	if _, ok := changeOf(src, []sedit.TextEdit{{Start: len(src), End: len(src), Text: "x"}}); !ok {
+		t.Error("an edit at the very end was refused")
+	}
+}
+
+func TestTheUnitFallsBackToPixels(t *testing.T) {
+	vm, _, _, _ := designVM(t, designDeck, false)
+	for _, i := range []int{-1, len(DesignUnits), 99} {
+		vm.Canvas.Unit.Set(i)
+		if got := vm.Canvas.unit(); got != "px" {
+			t.Errorf("unit %d: %q", i, got)
+		}
+	}
+	vm.Canvas.Unit.Set(len(DesignUnits) - 1)
+	if got := vm.Canvas.unit(); got != DesignUnits[len(DesignUnits)-1] {
+		t.Errorf("the last unit: %q", got)
+	}
+}
+
+// answers to a gesture request: only the one asked for is taken, a failed or
+// empty one says so, and a plan whose edits do not fit the text is stale.
+func TestTheAnswerToAGestureIsCheckedBeforeItIsApplied(t *testing.T) {
+	g := Gesture{ID: "s0.b1.i0", Width: f(320), Unit: "px"}
+	ask := func() (*ViewModel, Request, *int) {
+		vm, _, tr, steps := designVM(t, designDeck, true)
+		vm.Canvas.Gesture(g)
+		if len(tr.held) != 1 {
+			t.Fatalf("%d gesture requests", len(tr.held))
+		}
+		return vm, tr.held[0], steps
+	}
+	// an answer to another request (one given up on) changes nothing and leaves the wait
+	vm, req, steps := ask()
+	other := req
+	other.ID += 100
+	vm.Receive(Serve(other))
+	if *steps != 0 || vm.Canvas.gid != req.ID {
+		t.Errorf("a foreign answer: %d changes, gid %d (want %d)", *steps, vm.Canvas.gid, req.ID)
+	}
+	vm.Receive(Serve(req))
+	if *steps != 1 || vm.Canvas.gid != 0 {
+		t.Errorf("the right answer: %d changes, gid %d", *steps, vm.Canvas.gid)
+	}
+	// a worker error is shown, the plan beside it is not applied
+	vm, req, steps = ask()
+	vm.Canvas.planned(Response{ID: req.ID, Error: "boom", Plan: &editor.PlanResult{Edits: []sedit.TextEdit{{Start: 0, End: 1, Text: "x"}}}})
+	if *steps != 0 || !strings.Contains(vm.Status.Get(), "boom") || vm.Canvas.gid != 0 {
+		t.Errorf("an error: %d changes, status %q", *steps, vm.Status.Get())
+	}
+	// no plan and no error: nothing applied, and no crash
+	vm, req, steps = ask()
+	vm.Canvas.planned(Response{ID: req.ID})
+	if *steps != 0 || vm.Canvas.gid != 0 {
+		t.Errorf("no plan: %d changes", *steps)
+	}
+	// edits that do not fit the text the plan was made for are stale
+	vm, req, steps = ask()
+	vm.Canvas.planned(Response{ID: req.ID, Plan: &editor.PlanResult{Edits: []sedit.TextEdit{{Start: 2, End: len(designDeck) + 50, Text: "x"}}}})
+	if *steps != 0 || vm.Status.Get() != T(KDesignStale) || vm.Source.Get() != designDeck {
+		t.Errorf("edits past the text: %d changes, status %q", *steps, vm.Status.Get())
+	}
 }
 
 func TestPosOfCountsRunes(t *testing.T) {

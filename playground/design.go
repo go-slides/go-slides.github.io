@@ -138,17 +138,19 @@ func changeOf(src string, edits []sedit.TextEdit) (Change, bool) {
 	}
 	var b strings.Builder
 	from, to := edits[0].Start, edits[len(edits)-1].End
+	if from < 0 || to > len(src) {
+		return Change{}, false
+	}
 	at := from
 	for _, e := range edits {
-		if e.Start < at || e.End < e.Start || e.End > len(src) {
+		// starts never go back, ends never precede their start: the ends are
+		// non-decreasing, so the last one (checked above) bounds them all
+		if e.Start < at || e.End < e.Start {
 			return Change{}, false
 		}
 		b.WriteString(src[at:e.Start])
 		b.WriteString(e.Text)
 		at = e.End
-	}
-	if from < 0 || to > len(src) {
-		return Change{}, false
 	}
 	text := b.String()
 	c := Change{From: posOf(src, from), To: posOf(src, to), Text: text}
