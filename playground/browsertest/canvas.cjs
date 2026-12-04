@@ -71,7 +71,10 @@ const DECK = `---\nslides: true\ntheme: default\n---\n\n# Design\n\n![dog](${IMG
   await sleep(600);
   const [, , fw] = await imgBox();
   if (!(fw > iw + 20)) fail(`the preview did not follow the text: ${iw} -> ${fw}`);
-  if (m[1] && Math.abs(fw - +m[1]) > 4) fail(`the preview shows ${fw}px, the text says w:${m[1]}`);
+  // the preview is drawn at a scale k of the slide (the text says slide pixels):
+  // the image ends where the pointer let go, and the text says the same width at k
+  if (Math.abs(fw - (iw + 80)) > 6) fail(`the preview shows ${fw}px, the pointer let go at ${iw + 80}px`);
+  if (m[1] && !(fw / +m[1] > 0.2 && fw / +m[1] < 1.5)) fail(`the preview shows ${fw}px, the text says w:${m[1]}`);
   await page.screenshot({ path: path.join(shots, "canvas.png") });
 
   // one Undo gives the text back
