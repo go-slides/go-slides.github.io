@@ -12,7 +12,7 @@ require (
 	github.com/go-opentype/fonts v0.14.0
 	github.com/go-opentype/opentype v0.25.0
 	github.com/go-slides/gitd v0.3.0
-	github.com/go-slides/slides v0.31.1
+	github.com/go-slides/slides v0.32.0
 	github.com/go-tex/math v0.50.0
 	github.com/go-webengine/engine v0.49.5
 	github.com/go-widgets/mvvm v0.15.0
