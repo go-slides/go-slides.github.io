@@ -304,9 +304,8 @@ func imageRange(src string, alt [2]int) (from, to int, dest string, ok bool) {
 			}
 			i++
 		}
-		if i >= len(src) {
-			return 0, 0, "", false
-		}
+		// An unterminated title leaves i at or past the end; the closing
+		// paren check below refuses it.
 		i = skipSpace(src, i+1)
 	}
 	if i >= len(src) || src[i] != ')' {

@@ -55,6 +55,20 @@ func TestIdsOfRenderedCountsMustAddUp(t *testing.T) {
 	}
 }
 
+// Each of these parses to a well-formed "...)" if its guard is gone, so the
+// guard's absence shows as an acceptance, not a crash. It runs before the
+// table below, whose cases crash without the same guards.
+func TestImageRangeGuardsHoldWithoutACrash(t *testing.T) {
+	for _, src := range []string{
+		"![a]x)",     // no paren after the bracket (the '(' check)
+		"![a](<x\n)", // angle destination ended by a newline (the '>' check)
+	} {
+		if _, _, _, ok := imageRange(src, [2]int{2, 3}); ok {
+			t.Errorf("%q accepted", src)
+		}
+	}
+}
+
 func TestImageRangeRefusesWhatIsNotAnInlineImage(t *testing.T) {
 	bad := []struct {
 		name string
