@@ -55,7 +55,7 @@ func ribbonLabels() map[string]string {
 		"examples": T(KLblExample), "reset": T(KLblReset), "theme": T(KLblTheme), "draft": T(KLblDraft),
 		"share": T(KLblShare), "present": T(KLblPresent), "mode": T(KLblPreview),
 		"minimapToggle": T(KLblMinimap), "thumbsToggle": T(KLblSlides), "filesToggle": T(KLblFiles), "helpToggle": T(KLblHelp),
-		"editorToggle": T(KGrpEditor), "previewToggle": T(KLblPreviewPane),
+		"editorToggle": T(KGrpEditor), "previewToggle": T(KLblPreviewPane), "design": T(KLblDesign),
 		"newslide": T(KLblNewSlide), "image": T(KLblImage), "background": T(KLblBackground),
 		"math": T(KLblMath), "code": T(KLblCode), "kind": T(KLblKind),
 		"save-html": T(KLblHTML), "save-pdf": T(KLblPDF), "save-pptx": T(KLblPPTX), "save-odp": T(KLblODP),
@@ -154,7 +154,9 @@ func newRibbon(vm *ViewModel, inv func()) (*toolkit.Ribbon, []func()) {
 	viewTab := &toolkit.RibbonTab{Label: ribbonTabs[3], Groups: []*toolkit.RibbonGroup{
 		group(KGrpPreview, "eye", 3, mode,
 			button(act("present-view", KLblPresent, "presentation", vm.Present), false, KTipPresent),
-			toggle(view("preview-pane", KLblPreviewPane, "eye"), vm.PreviewPane, KTipPreviewPane)),
+			toggle(view("preview-pane", KLblPreviewPane, "eye"), vm.PreviewPane, KTipPreviewPane),
+			// the design mode: resize an image on the preview, the text follows
+			toggle(view("design", KLblDesign, "media-image"), vm.Canvas.On, KTipDesign)),
 		// one toggle for each pane: it shows the pane, or closes it as the pane's
 		// own close button does (the editor and the preview never both off)
 		group(KGrpEditor, "view-grid", 2,

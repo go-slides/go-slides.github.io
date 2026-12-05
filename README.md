@@ -479,6 +479,15 @@ slide, taken over by Marpit before the HTML filter, so it works with raw HTML of
 selected. `format_render_test.go` renders what each command writes;
 `browsertest/format.cjs` drives the tab at 1920x1080 and 1280x800, light and dark.
 
+**Design mode** (View tab, `CanvasVM`) lets you select an image in the preview and
+resize it with eight handles. The Markdown stays the only state: during the drag
+the frame's overlay script moves a ghost and makes no wasm call; on release the
+page calls go-slides' `editor.Plan` with the render's digest and applies the text
+edits as one undo step. A refusal (`stale`, `unsafe`, `unsupported`) is shown in
+the page's language; images a template made are shown locked. The preview's
+Content Security Policy is unchanged (the overlay is a third nonced script).
+`browsertest/canvas.cjs` drives a resize and checks the text, the preview and Undo.
+
 **Export** offers the HTML page, PDF, PowerPoint and OpenDocument. It runs
 the command's own path in two halves:
 

@@ -522,3 +522,21 @@ const (
 	KThemeOptItalic   Key = "theme.opt.italic"
 	KThemeOptOblique  Key = "theme.opt.oblique"
 )
+
+// The design mode (canvasvm.go): the toggle, the unit, the lock badge, and the
+// refusals of a resize, one for each code of editor.Plan.
+const (
+	KLblDesign           Key = "lbl.design"
+	KTipDesign           Key = "tip.design"
+	KDesignLockTip       Key = "design.locktip"
+	KStatusDesignResized Key = "status.designresized"
+	KDesignStale         Key = "design.stale"
+	KDesignUnsafe        Key = "design.unsafe"
+	KDesignUnsupported   Key = "design.unsupported"
+	KDesignLocked        Key = "design.locked"
+	KDesignBadSize       Key = "design.badsize"
+	KDesignNoTarget      Key = "design.notarget"
+	KDesignParse         Key = "design.parse"
+	KDesignBadRequest    Key = "design.badrequest"
+	KDesignWorkerError   Key = "design.workererror"
+)

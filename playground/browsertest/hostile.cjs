@@ -47,6 +47,43 @@ async function until(page, what, fn, arg, ms = 30000) {
   }
 }
 
+// The design mode's overlay (M4): a deck that forges the names the overlay trusts.
+// Its raw <img> carries a data-gs of its own and an id attribute shaped like the
+// overlay's; the design mode is switched on. Only the Markdown image may be named
+// by the render (a data-gs with this document's key), the forged one must not be
+// selectable, and a click on it must select nothing and change nothing.
+async function designOverlay(browser) {
+  const PX = "data:image/svg+xml;base64," + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20"/></svg>').toString("base64");
+  const src = front + `![real](${PX})\n\n<img src="${PX}" data-gs="forged-0" id="gs-forged" width="60">\n`;
+  const ctx = await browser.createBrowserContext();
+  const page = await ctx.newPage();
+  const crashes = [];
+  page.on("error", (e) => crashes.push("page crashed: " + e.message));
+  page.on("pageerror", (e) => crashes.push("pageerror: " + e.message));
+  await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+  await page.goto(link(src), { waitUntil: "load" });
+  const name = "the design overlay";
+  await until(page, name + ": the editor", () => globalThis.webcanvasReady && globalThis.goSlidesReady && document.querySelector(".stage").classList.contains("ready"));
+  await until(page, name + ": the deck", (n) => goSlidesDebug().source.length >= n && !goSlidesDebug().busy, src.length);
+  await page.evaluate(() => goSlidesSetDesign(true, 0));
+  await until(page, name + ": the mode", () => { const d = goSlidesDebug().design; return d && d.on && d.images && d.images.length === 1; });
+  await new Promise((r) => setTimeout(r, 500));
+  const frame = await (await page.$("#slides-preview")).contentFrame();
+  const names = await frame.evaluate(() => Array.from(document.querySelectorAll("img")).map((i) => i.getAttribute("data-gs")));
+  if (names.filter((n) => n && !n.startsWith("forged")).length !== 1) fail(name + ": the render named " + JSON.stringify(names));
+  const before = await page.evaluate(() => goSlidesDebug().source);
+  const box = await frame.evaluate(() => { const i = document.querySelector('img[data-gs="forged-0"]'); if (!i) return null; const r = i.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  if (box) {
+    const o = await (await page.$("#slides-preview")).boundingBox();
+    await page.mouse.click(o.x + box[0], o.y + box[1]);
+    await new Promise((r) => setTimeout(r, 400));
+    if (await frame.$('[id^="gs-"] [data-handle]')) fail(name + ": a forged image was selected");
+  }
+  if ((await page.evaluate(() => goSlidesDebug().source)) !== before) fail(name + ": the source changed");
+  if (crashes.length) fail(name + ": " + crashes.join("; "));
+  await ctx.close();
+}
+
 (async () => {
   const browser = await puppeteer.launch({
     executablePath: process.env.CHROME,
@@ -106,6 +143,7 @@ async function until(page, what, fn, arg, ms = 30000) {
     if (crashes.length) fail(name + ": " + crashes.join("; "));
     await ctx.close();
   }
+  if (!process.env.HOSTILE_ONLY) await designOverlay(browser);
   await browser.close();
   console.log("HOSTILE_OK " + JSON.stringify(took));
 })().catch((e) => fail(e.stack || String(e)));

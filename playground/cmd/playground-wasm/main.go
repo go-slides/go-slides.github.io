@@ -554,6 +554,13 @@ func page() {
 	var docSet time.Time
 	var lastLoad time.Duration
 	frame.Call("addEventListener", "load", js.FuncOf(func(js.Value, []js.Value) any {
+		// A load that is not of a srcdoc this page set is the frame gone elsewhere
+		// (a link the deck carried, were one followed): that document is told
+		// nothing and its gestures are refused (the token, Canvas.Gesture).
+		if !markPreview(srcdocPending) {
+			return nil
+		}
+		srcdocPending = false
 		loaded++
 		lastLoad = time.Since(docSet)
 		// A document that starts where the overview was needs no scroll to
@@ -567,7 +574,9 @@ func page() {
 		return nil
 	}))
 	vm.MediaVersion.Subscribe(func(int) {
-		files.postMedia(frame.Get("contentWindow"))
+		if previewOurs {
+			files.postMedia(frame.Get("contentWindow"))
+		}
 		files.postMedia(rail.Get("contentWindow"))
 		if pres.isOpen() {
 			files.postMedia(pres.win)
@@ -577,12 +586,17 @@ func page() {
 	vm.PresenterDoc.Subscribe(pres.setDoc)
 	vm.Doc.Subscribe(func(d string) {
 		docSet = time.Now()
+		srcdocPending, previewOurs = true, false
 		frame.Set("srcdoc", d)
 	})
 	if d := vm.Doc.Get(); d != "" {
+		srcdocPending, previewOurs = true, false
 		frame.Set("srcdoc", d)
 	}
 	vm.CaretLine.Subscribe(func(l int) {
+		if !previewOurs {
+			return
+		}
 		frame.Get("contentWindow").Call("postMessage", map[string]any{"line": l}, "*")
 	})
 	// A click on a slide in the overview moves the editor to its line. Only
@@ -601,6 +615,9 @@ func page() {
 		if top := data.Get("goSlidesTop"); top.Type() == js.TypeObject &&
 			top.Get("i").Type() == js.TypeNumber && top.Get("f").Type() == js.TypeNumber {
 			vm.PreviewScrolled(playground.SlideTop{I: top.Get("i").Int(), F: top.Get("f").Float()})
+		}
+		if g := data.Get("goSlidesGesture"); g.Type() == js.TypeObject {
+			vm.Canvas.Gesture(gestureOf(g))
 		}
 		if data.Get("goSlidesPatched").Type() == js.TypeNumber {
 			patched++ // only counted, for the browser test's timings
@@ -713,6 +730,7 @@ func page() {
 			"files": filePaths(vm), "mediaShown": mediaShown, "mediaVersion": vm.MediaVersion.Get(),
 			"presenterDocLength": len(vm.PresenterDoc.Get()), "relayed": pres.relayed,
 			"themeEditor": themeState(vm, scene),
+			"design":      designState(vm),
 			"git":         map[string]any{"mode": vm.GitMode.Get(), "user": vm.GitUser.Get(), "repos": vm.GitRepos.Get(), "repo": vm.GitRepo.Get(), "note": vm.GitNote.Get(), "link": vm.GitLink.Get(), "connected": vm.GitConnected.Get(), "credForge": vm.GitCredForge.Get()},
 		}
 	}))
@@ -735,6 +753,17 @@ func page() {
 	js.Global().Set("goSlidesSetSource", js.FuncOf(func(_ js.Value, a []js.Value) any {
 		if len(a) == 1 && a[0].Type() == js.TypeString {
 			vm.Source.Set(a[0].String())
+		}
+		return nil
+	}))
+	// goSlidesSetDesign(on, unit) switches the design mode, as its ribbon toggle
+	// and unit drop-down do, so a harness need not find them on the canvas.
+	js.Global().Set("goSlidesSetDesign", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		if len(a) >= 2 && a[1].Type() == js.TypeNumber {
+			vm.Canvas.Unit.Set(a[1].Int())
+		}
+		if len(a) >= 1 && a[0].Type() == js.TypeBoolean {
+			vm.Canvas.On.Set(a[0].Bool())
 		}
 		return nil
 	}))
