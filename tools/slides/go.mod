@@ -65,7 +65,7 @@ require (
 	github.com/go-ruby-regexp/regexp v0.2.1 // indirect
 	github.com/go-simd/floats v0.33.0 // indirect
 	github.com/go-simd/highway v0.0.14 // indirect
-	github.com/go-slides/slides v0.31.1 // indirect
+	github.com/go-slides/slides v0.32.2 // indirect
 	github.com/go-sourcemap/sourcemap v2.1.4+incompatible // indirect
 	github.com/go-tex/math v0.50.0 // indirect
 	github.com/go-videodsp/kernels v0.21.0 // indirect
